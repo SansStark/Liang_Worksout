@@ -42354,6 +42354,11 @@
 "average_speed": 3.586,
 "elevation_gain": 0.0,
 "source": "strava",
+"temperature_min": 8.8,
+"temperature_max": 8.8,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -42390,6 +42395,11 @@
 "average_speed": 3.069,
 "elevation_gain": 16.0,
 "source": "strava",
+"temperature_min": 17.4,
+"temperature_max": 17.4,
+"temperature_source": "open-meteo",
+"weather_code": 1,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -42421,6 +42431,11 @@
 "average_speed": 4.492,
 "elevation_gain": 0.0,
 "source": "strava",
+"temperature_min": 16.7,
+"temperature_max": 17.4,
+"temperature_source": "open-meteo",
+"weather_code": 1,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -42452,6 +42467,11 @@
 "average_speed": 4.528,
 "elevation_gain": 0.0,
 "source": "strava",
+"temperature_min": 16.7,
+"temperature_max": 16.7,
+"temperature_source": "open-meteo",
+"weather_code": 1,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -59438,5 +59458,63 @@
 "device_watts": true,
 "streak": 2,
 "province": "北京市"
+},
+{
+"run_id": 21162434084,
+"name": "笑嘻了",
+"distance": 8351.4,
+"moving_time": "0:44:51",
+"type": "Run",
+"start_date": "2026-11-29 08:14:42+00:00",
+"start_date_local": "2026-11-29 16:14:42",
+"location_country": "北京航空航天大学（沙河校区）, 9, 高教园南三街, 沙河镇, 昌平区, 北京市, 102206, 中国",
+"summary_polyline": "_jatFerrdUPCLMJC@CHBC?TSNCLKPGAAVWXIZQPAFBHHPnAh@`CBVRz@D^HXb@|BJNLDl@K|@UXMx@i@`@k@JEJOl@eAL]TkAHqBCcAGy@[cB]_CSs@Ek@[kBAWWgAMaAI_@Io@Y_BBKJOZE\\IJKh@YDOKe@GGGk@Q_AYgA[uBk@gCIi@IYKMGAw@X_@R@BPK@Ge@Lk@Va@HwCfAu@NQHKPAJPhADJ?HEJML[H_@PM@KFiAVk@XUFk@VK@y@RKDmAZWLi@Pi@HQHMTCN?NLXHb@@\\VdAPnBPl@X|ABj@FVTpBPtC?~BBTDNAJ?ZHp@T`AN~@LZBTbArBd@l@^`@`@V\\Jp@XVFTJVDHEDQJ@VIh@a@XOPEZAf@KJGBE?I[m@Kc@Ei@I[?YGYE?CDy@\\oALa@NGAKEMWW{AKQIe@@UJMj@Od@Ir@QHEdA[ROTEJNNh@\\bB\\zBNf@n@`DRN\\Df@MbA]l@_@b@_@f@g@\\m@X{@P}@N}A@]G{AIm@Gy@[}AGs@a@qBGm@k@{DOm@Gs@]eB@OHKbAYLE^a@BOq@aDW_Bu@gDW{AM]MKGAWFi@RsA\\qCdAiBh@KRCLBZLp@CZIJcBh@SBi@LSHm@Z[HKFw@PgDnAq@LKFMT?\\N|At@rEJ^XxBRx@JbAFbBH`A?|AF|AVnB`@lBf@nAf@z@\\f@|@z@NLfAd@fAVVBtAE~@If@OZE`Aa@v@Sb@Ej@ORIZUn@i@p@o@p@cBT}@JiAD{@Ac@MgBOaAKy@_@}BEc@]aBUcBYaBEg@_@wAQe@IISAQB{C`AcB`@k@Tu@Ri@PSJiA\\i@Ro@La@Ng@Jy@VgBz@QJONEN?T\\|C@jAHbCCX@b@D|@Jv@f@zBVx@Zj@b@r@t@|@d@d@~@j@LFXF\\JXDHIBG@OC[m@oCSsAQu@AWQc@IG",
+"average_heartrate": 160.7,
+"average_speed": 3.103,
+"elevation_gain": 12.0,
+"source": "strava",
+"temperature_min": 1.9,
+"temperature_max": 1.9,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
+"best_efforts": [
+{
+"name": "400m",
+"distance": 400.0,
+"elapsed_time": 102
+},
+{
+"name": "1K",
+"distance": 1000.0,
+"elapsed_time": 257
+},
+{
+"name": "5K",
+"distance": 5000.0,
+"elapsed_time": 1358
+}
+],
+"best_efforts_synced_at": "2026-11-29T20:36:02.601337+00:00",
+"best_efforts_version": 2,
+"device_watts": true,
+"streak": 3,
+"province": "北京市"
+},
+{
+"run_id": 21166627653,
+"name": "夜间乒乓球",
+"distance": 40.2,
+"moving_time": "0:47:14",
+"type": "Workout",
+"start_date": "2026-11-29 13:19:20+00:00",
+"start_date_local": "2026-11-29 21:19:20",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 102.4,
+"average_speed": 0.014,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 3
 }
 ]
