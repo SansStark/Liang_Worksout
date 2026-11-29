@@ -42483,6 +42483,11 @@
 "average_speed": 4.641,
 "elevation_gain": 0.0,
 "source": "strava",
+"temperature_min": 16.7,
+"temperature_max": 16.7,
+"temperature_source": "open-meteo",
+"weather_code": 1,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -42514,6 +42519,11 @@
 "average_speed": 3.577,
 "elevation_gain": 0.0,
 "source": "strava",
+"temperature_min": 15.0,
+"temperature_max": 16.7,
+"temperature_source": "open-meteo",
+"weather_code": 2,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -42545,6 +42555,11 @@
 "average_speed": 3.661,
 "elevation_gain": 0.0,
 "source": "strava",
+"temperature_min": 15.0,
+"temperature_max": 15.0,
+"temperature_source": "open-meteo",
+"weather_code": 2,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -42576,6 +42591,11 @@
 "average_speed": 3.745,
 "elevation_gain": 0.0,
 "source": "strava",
+"temperature_min": 15.0,
+"temperature_max": 15.0,
+"temperature_source": "open-meteo",
+"weather_code": 2,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -42607,6 +42627,11 @@
 "average_speed": 3.387,
 "elevation_gain": 0.0,
 "source": "strava",
+"temperature_min": 11.7,
+"temperature_max": 15.0,
+"temperature_source": "open-meteo",
+"weather_code": 3,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
