@@ -41916,6 +41916,11 @@
 "average_speed": 2.534,
 "elevation_gain": 4.0,
 "source": "strava",
+"temperature_min": 14.3,
+"temperature_max": 14.3,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -41947,6 +41952,11 @@
 "average_speed": 3.147,
 "elevation_gain": 1.0,
 "source": "strava",
+"temperature_min": 11.2,
+"temperature_max": 14.3,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -41988,6 +41998,11 @@
 "average_speed": 2.747,
 "elevation_gain": 3.0,
 "source": "strava",
+"temperature_min": 12.2,
+"temperature_max": 12.2,
+"temperature_source": "open-meteo",
+"weather_code": 3,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -59602,6 +59617,73 @@
 "best_efforts_version": 2,
 "device_watts": true,
 "streak": 4,
+"province": "北京市"
+},
+{
+"run_id": 21184406182,
+"name": "冲向大集",
+"distance": 1359.8,
+"moving_time": "0:05:31",
+"type": "Ride",
+"start_date": "2026-12-01 03:32:57+00:00",
+"start_date_local": "2026-12-01 11:32:57",
+"location_country": "北京航空航天大学（沙河校区）, 9, 高教园南三街, 沙河镇, 昌平区, 北京市, 102206, 中国",
+"summary_polyline": "clatFaordUKHr@OV_@HLDZ?bAFx@LjAVxAB\\Af@K@i@Ma@Mo@Wa@Wk@i@a@i@[i@GEUAS@w@RK@_@H}@`@_Cx@UDKHADWLORCVBd@Jp@Bj@zCdRKPQJqCx@aA\\_APCJ@f@`AjGXhARxAD@HO@@",
+"average_heartrate": 109.1,
+"average_speed": 4.108,
+"elevation_gain": 5.0,
+"source": "strava",
+"temperature_min": 4.7,
+"temperature_max": 4.7,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
+"device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-02T02:43:15.323280+00:00",
+"streak": 5,
+"province": "北京市"
+},
+{
+"run_id": 21186108027,
+"name": "☁️ 午后跑步",
+"distance": 10174.2,
+"moving_time": "1:01:33",
+"type": "Run",
+"start_date": "2026-12-01 07:58:45+00:00",
+"start_date_local": "2026-12-01 15:58:45",
+"location_country": "北京航空航天大学（沙河校区）, 9, 高教园南三街, 沙河镇, 昌平区, 北京市, 102206, 中国",
+"summary_polyline": "glatFaprdUDKCAEUB[CKBSBCp@EnA]j@Ar@QPMVIXEDDDNFj@XpAL`AZlAD^Np@PbARv@VJd@Cl@O`@SLMz@_@V[\\WHYd@u@Le@PcAHq@Bc@?e@KkBGo@U_AKy@QcAYeCYkA_@wBYuAWcCDSNSVMhAUFEDQIk@a@wAOiASk@UaAIq@q@qDMMGAUFWLkA^a@PiAZiBv@}@PKFIR@XNx@ALKRo@Ps@ZM@q@RMHs@Vw@Zm@Ly@t@q@Xo@RQ@o@?QLEZRxANt@NhAFVH|@ZbBHf@DLF^Hl@NbBLbDCPBbAPbCNr@Hh@XdAr@dBd@r@f@h@d@^TFl@ZxAd@P?REd@ANAd@@j@EZMx@ObAa@d@C`ASr@Wf@]~@{@d@q@FU?ORc@DSRoB@}CBONW|@Y`@WLS@Yi@{DEMIg@Kw@KSAQEQCWMgAo@mDIYM{@IQM_AGWMYG[EK_@wBS{Ak@}BOeAIWKKM@]HqAf@SDo@XSDmAf@kAZa@HIFKPATD^T`AFj@RfAHr@Px@LdAJZR|AFTCN{CdAgAVo@Xa@Hc@Tu@LMF{@TSJQDUJo@j@CR?XJz@@`@FRL|BBPB|@AhABt@RzBFNDd@Tz@L`@`@t@Rf@^l@b@Nz@n@bAh@f@Pb@JDE@IEw@Oi@Gi@ISC[Mg@Ec@Om@?OEWS]ESCWBSDINIp@Mf@EXITIr@Qv@c@F@FJNhAXbAr@bDPfA\\tAJP`@JJLVvAL^Hr@Lj@HRNJH@f@]bAWh@_@x@WX[x@QLG`AYdAa@h@WFEDK?_@g@aDmAuGY}BUmAQyAe@_Ck@eEe@cC{@mFYgAKs@u@eDGg@u@cEEKOKUDkC`Au@ReA`@uBp@IFGRPlAAPEJOLUJa@JCBy@TIHETDZ`@jBVvANj@d@pCCRQNSB_AXi@He@RWDm@TiAXc@Xk@XIFEH?z@XdCJjBBdDBf@RjBLt@l@nBAVELm@b@EFCT?V@v@VzA`@bBJz@@h@CPGHe@NyAZYLOPIVAPBVV~@Jn@N\\RxABHFFPAhAe@pAs@HAv@_@~@[VM|@]b@U\\KPM`@S`@KJK_@{Am@qEK[[SIM?GLMl@Mp@_@pA_@FG@GKa@E_@]kAUsB]qBGe@EOOAs@^uAZa@D",
+"average_heartrate": 149.8,
+"average_speed": 2.755,
+"elevation_gain": 9.0,
+"source": "strava",
+"best_efforts": [
+{
+"name": "400m",
+"distance": 400.0,
+"elapsed_time": 106
+},
+{
+"name": "1K",
+"distance": 1000.0,
+"elapsed_time": 274
+},
+{
+"name": "5K",
+"distance": 5000.0,
+"elapsed_time": 1602
+},
+{
+"name": "10K",
+"distance": 10000.0,
+"elapsed_time": 3633
+}
+],
+"best_efforts_synced_at": "2026-12-02T02:43:15.294573+00:00",
+"best_efforts_version": 2,
+"device_watts": true,
+"streak": 5,
 "province": "北京市"
 }
 ]
