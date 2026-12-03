@@ -41740,6 +41740,11 @@
 "average_speed": 2.786,
 "elevation_gain": 14.0,
 "source": "strava",
+"temperature_min": 6.8,
+"temperature_max": 6.8,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -41792,6 +41797,11 @@
 "average_speed": 3.984,
 "elevation_gain": 92.0,
 "source": "strava",
+"temperature_min": 5.3,
+"temperature_max": 8.7,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -41844,6 +41854,11 @@
 "average_speed": 2.407,
 "elevation_gain": 7.0,
 "source": "strava",
+"temperature_min": 10.4,
+"temperature_max": 12.2,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -41880,6 +41895,11 @@
 "average_speed": 2.665,
 "elevation_gain": 1.0,
 "source": "strava",
+"temperature_min": 10.1,
+"temperature_max": 11.5,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -59463,7 +59483,7 @@
 },
 {
 "run_id": 21141367434,
-"name": "重量训练（下午）",
+"name": "第9️⃣4️⃣天丨练腿",
 "distance": 0.0,
 "moving_time": "0:46:51",
 "type": "Workout",
@@ -59658,6 +59678,11 @@
 "average_speed": 2.755,
 "elevation_gain": 9.0,
 "source": "strava",
+"temperature_min": 4.4,
+"temperature_max": 7.3,
+"temperature_source": "open-meteo",
+"weather_code": 3,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -59685,5 +59710,21 @@
 "device_watts": true,
 "streak": 5,
 "province": "北京市"
+},
+{
+"run_id": 21200314412,
+"name": "第9️⃣5️⃣天丨练背",
+"distance": 0.0,
+"moving_time": "0:35:43",
+"type": "Workout",
+"start_date": "2026-12-02 10:25:37+00:00",
+"start_date_local": "2026-12-02 18:25:37",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 103.3,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 6
 }
 ]
