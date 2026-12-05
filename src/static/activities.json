@@ -41063,6 +41063,11 @@
 "average_speed": 6.175,
 "elevation_gain": 0.0,
 "source": "strava",
+"temperature_min": 18.4,
+"temperature_max": 18.4,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -41090,6 +41095,11 @@
 "average_speed": 4.528,
 "elevation_gain": 40.0,
 "source": "strava",
+"temperature_min": 14.1,
+"temperature_max": 14.1,
+"temperature_source": "open-meteo",
+"weather_code": 3,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -41127,6 +41137,11 @@
 "average_speed": 2.759,
 "elevation_gain": 1.0,
 "source": "strava",
+"temperature_min": 3.9,
+"temperature_max": 3.9,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -41159,6 +41174,11 @@
 "average_speed": 2.485,
 "elevation_gain": 0.0,
 "source": "strava",
+"temperature_min": 3.3,
+"temperature_max": 3.3,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -41191,6 +41211,11 @@
 "average_speed": 2.856,
 "elevation_gain": 3.0,
 "source": "strava",
+"temperature_min": 8.6,
+"temperature_max": 8.6,
+"temperature_source": "open-meteo",
+"weather_code": 3,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -59833,5 +59858,21 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 8
+},
+{
+"run_id": 21234316413,
+"name": "第9️⃣8️⃣天丨练肩with杰、晨",
+"distance": 0.0,
+"moving_time": "0:52:25",
+"type": "Workout",
+"start_date": "2026-12-05 08:06:59+00:00",
+"start_date_local": "2026-12-05 16:06:59",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 97.9,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 9
 }
 ]
