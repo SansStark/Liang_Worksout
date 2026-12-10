@@ -14,6 +14,8 @@
 "elevation_gain": 43.9,
 "source": "strava",
 "device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-10T20:15:27.567102+00:00",
 "streak": 1,
 "province": "海南省"
 },
@@ -32,6 +34,8 @@
 "elevation_gain": 853.1,
 "source": "strava",
 "device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-10T20:15:28.021514+00:00",
 "streak": 2,
 "province": "海南省"
 },
@@ -50,6 +54,8 @@
 "elevation_gain": 2.6,
 "source": "strava",
 "device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-10T20:15:28.356754+00:00",
 "streak": 3,
 "province": "海南省"
 },
@@ -68,6 +74,8 @@
 "elevation_gain": 101.3,
 "source": "strava",
 "device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-10T20:15:28.765288+00:00",
 "streak": 4,
 "province": "海南省"
 },
@@ -86,6 +94,8 @@
 "elevation_gain": 290.6,
 "source": "strava",
 "device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-10T20:15:29.184797+00:00",
 "streak": 5,
 "province": "海南省"
 },
@@ -104,6 +114,8 @@
 "elevation_gain": 124.6,
 "source": "strava",
 "device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-10T20:15:29.542243+00:00",
 "streak": 1,
 "province": "海南省"
 },
@@ -122,6 +134,8 @@
 "elevation_gain": 751.2,
 "source": "strava",
 "device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-10T20:15:30.124939+00:00",
 "streak": 2,
 "province": "海南省"
 },
@@ -140,6 +154,8 @@
 "elevation_gain": 474.7,
 "source": "strava",
 "device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-10T20:15:30.561628+00:00",
 "streak": 3,
 "province": "海南省"
 },
@@ -158,6 +174,8 @@
 "elevation_gain": 379.8,
 "source": "strava",
 "device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-10T20:15:31.043099+00:00",
 "streak": 4,
 "province": "海南省"
 },
@@ -176,6 +194,8 @@
 "elevation_gain": 292.2,
 "source": "strava",
 "device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-10T20:15:31.434577+00:00",
 "streak": 5,
 "province": "海南省"
 },

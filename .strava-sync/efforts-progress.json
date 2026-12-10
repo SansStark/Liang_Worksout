@@ -3,10 +3,10 @@
   "deferred": {},
   "finished": true,
   "next_retry_at": null,
-  "requests": 54,
+  "requests": 11,
   "running_pending": 0,
   "stopped": null,
-  "updated_at": "2026-10-31T18:48:36.863773+00:00",
-  "updated_in_batch": 53,
+  "updated_at": "2026-12-10T20:15:32.013201+00:00",
+  "updated_in_batch": 10,
   "version": 1
 }
