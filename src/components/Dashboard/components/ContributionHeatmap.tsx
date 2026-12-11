@@ -1,4 +1,10 @@
-import { matchesActivityFilter } from '../utils/activityTypes';
+import metadata from '@/static/site-metadata';
+import {
+  isCycling,
+  isHiking,
+  isRunning,
+  matchesActivityFilter,
+} from '../utils/activityTypes';
 import { memo, useMemo, useRef, useState } from 'react';
 import { exportCard } from '../utils/exportCard';
 import type { Activity, SportFilter } from '../types';
@@ -12,6 +18,32 @@ import { useLocale } from '../hooks/useLocale';
 import { isActivityExcludedFromTotals } from '@/utils/utils';
 
 const MAX_VISIBLE_YEARS = 10;
+const sportIcons = {
+  Run: '🏃',
+  Ride: '🚴',
+  'Trail Run': (
+    <svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true">
+      <path fill="#688778" d="m4 20 10-17 9 17z" />
+      <path fill="#ecf2f0" d="m10.5 9 3.5-6 3.4 6.5-3-1.7-1.6 1.6-1-1.3z" />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path
+          stroke="#382f35"
+          strokeWidth="2.6"
+          d="m8 15-2 4-4 1m6-5 4 2-1 5"
+        />
+        <path stroke="#fd9b43" strokeWidth="3.7" d="m11 10-3 5" />
+        <path
+          stroke="#ffca95"
+          strokeWidth="1.8"
+          d="m10 10-4 1-2 3m7-3 2 2 3-2"
+        />
+      </g>
+      <circle cx="12" cy="6.7" r="2.2" fill="#ffca95" />
+    </svg>
+  ),
+  Hike: '🥾',
+};
+const distanceSports = ['Run', 'Ride', 'Trail Run', 'Hike'] as const;
 // One week column: h-3/w-3 cell (12px) + gap-[3px]
 const HEATMAP_WEEK_WIDTH = 15;
 const weekdayIds = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -75,7 +107,7 @@ function typeLabel(type: string, locale: string): string {
     Run: { zh: '跑步', en: 'Run' },
     Ride: { zh: '骑行', en: 'Ride' },
     Hike: { zh: '徒步', en: 'Hike' },
-    Training: { zh: '训练', en: 'Training' },
+    Training: { zh: '健身', en: 'Training' },
     WeightTraining: { zh: '力量训练', en: 'Weight Training' },
     Workout: { zh: '综合训练', en: 'Workout' },
     StairStepper: { zh: '楼梯机', en: 'Stair Stepper' },
@@ -124,7 +156,16 @@ export function buildYearGrid(
   const dayMap = new Map<string, number>();
   const dayTimeMap = new Map<string, number>(); // date → total seconds (for Training)
   const dayActivitiesMap = new Map<string, Activity[]>();
+  const sportDistances = { Run: 0, Ride: 0, 'Trail Run': 0, Hike: 0 };
   for (const a of yearActivities) {
+    if (isRunning(a.type)) {
+      const sport = /^trail/i.test(a.type) ? 'Trail Run' : 'Run';
+      sportDistances[sport] += a.distance;
+    } else if (isCycling(a.type)) {
+      sportDistances.Ride += a.distance;
+    } else if (isHiking(a.type)) {
+      sportDistances.Hike += a.distance;
+    }
     const day = a.start_date_local.slice(0, 10);
     dayMap.set(
       day,
@@ -211,6 +252,7 @@ export function buildYearGrid(
     monthPositions,
     stats: {
       count: yearActivities.length,
+      sportDistances,
       distance: totalDist,
       time: totalTime,
       pace: avgPace,
@@ -374,6 +416,8 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
     const time = yearData.reduce((s, d) => s + d.stats.time, 0);
     return { count, distance, time };
   }, [yearData, selectedYear]);
+
+  const footerStats = allStats ?? yearData[0]?.stats;
 
   return (
     <div
@@ -636,9 +680,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                       <button
                         type="button"
                         disabled={!day.activities.length}
-                        aria-label={titleText}
+                        aria-label={
+                          day.activities.length > 1
+                            ? `${titleText}, ${day.activities.length} ${locale === 'zh' ? '次活动' : 'activities'}`
+                            : titleText
+                        }
                         key={day.date}
-                        className="heatmap-day h-3 w-3 shrink-0 rounded-sm transition-colors hover:ring-1 hover:ring-[var(--color-muted)]"
+                        className="heatmap-day grid h-3 w-3 shrink-0 place-items-center rounded-sm p-0 text-[8px] font-bold leading-none text-white transition-colors [text-shadow:0_1px_2px_rgb(0_0_0/0.9),0_0_1px_black] hover:ring-1 hover:ring-[var(--color-muted)]"
                         style={{ backgroundColor: bgColor }}
                         title={titleText}
                         onClick={() => {
@@ -646,7 +694,11 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                           if (day.activities.length === 1)
                             onSelectActivity?.(day.activities[0]);
                         }}
-                      />
+                      >
+                        {day.activities.length > 1
+                          ? day.activities.length
+                          : null}
+                      </button>
                     );
                   })}
                 </div>
@@ -748,14 +800,44 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
         )}
       </div>
 
-      {/* Stats row */}
-      {selectedYear === 'all'
-        ? allStats && (
-            <div className="mt-4 flex items-center justify-end gap-4 border-t border-[var(--color-border)] pt-4 text-sm text-[var(--color-muted)]">
-              <span className="mr-auto text-xs text-[var(--color-muted)]">
-                {locale === 'zh' ? '全部年份汇总' : 'All-time total'}
-              </span>
-              <span className="flex items-center gap-1 font-mono">
+      {footerStats && (
+        <footer className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-3 text-xs text-[var(--color-muted)]">
+          <div className="flex items-center gap-2.5 font-semibold">
+            <img
+              src={metadata.logo}
+              alt=""
+              className="h-9 w-9 rounded-full object-cover"
+            />
+            <span>Liang</span>
+          </div>
+          <div className="ml-auto grid min-w-0 gap-1.5 tabular-nums">
+            {isAll && (
+              <div className="flex flex-wrap justify-end gap-x-3 gap-y-1">
+                {distanceSports.map((sport) => {
+                  const label = typeLabel(sport, locale);
+                  const meters = yearData.reduce(
+                    (sum, year) => sum + year.stats.sportDistances[sport],
+                    0
+                  );
+                  return (
+                    <span
+                      key={sport}
+                      title={label}
+                      className="inline-flex items-center gap-1 whitespace-nowrap"
+                    >
+                      <span aria-hidden="true">{sportIcons[sport]}</span>
+                      <span className="sr-only">{label} </span>
+                      {(meters / 1000).toLocaleString(locale, {
+                        maximumFractionDigits: 1,
+                      })}{' '}
+                      km
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+            <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+              <span className="flex items-center gap-1">
                 <svg
                   className="h-3.5 w-3.5"
                   fill="none"
@@ -769,9 +851,9 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                     d="M13 10V3L4 14h7v7l9-11h-7z"
                   />
                 </svg>
-                {allStats.count} {locale === 'zh' ? '次' : 'sessions'}
+                {footerStats.count} {locale === 'zh' ? '次' : 'sessions'}
               </span>
-              <span className="flex items-center gap-1 font-mono">
+              <span className="flex items-center gap-1">
                 <svg
                   className="h-3.5 w-3.5"
                   fill="none"
@@ -785,10 +867,10 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                     d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                {(allStats.time / 3600).toFixed(0)}h
+                {(footerStats.time / 3600).toFixed(0)}h
               </span>
               {!isGym && (
-                <span className="flex items-center gap-1 font-mono">
+                <span className="flex items-center gap-1">
                   <svg
                     className="h-3.5 w-3.5"
                     fill="none"
@@ -802,66 +884,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                       d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
                     />
                   </svg>
-                  {formatDistance(allStats.distance)} km
+                  {formatDistance(footerStats.distance)} km
                 </span>
               )}
-            </div>
-          )
-        : yearData[0] && (
-            <div className="mt-4 flex items-center justify-end gap-4 border-t border-[var(--color-border)] pt-4 text-sm text-[var(--color-muted)]">
-              <span className="flex items-center gap-1 font-mono">
-                <svg
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                  />
-                </svg>
-                {yearData[0].stats.count} {locale === 'zh' ? '次' : 'sessions'}
-              </span>
-              <span className="flex items-center gap-1 font-mono">
-                <svg
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                {(yearData[0].stats.time / 3600).toFixed(0)}h
-              </span>
-              {!isGym && (
-                <span className="flex items-center gap-1 font-mono">
-                  <svg
-                    className="h-3.5 w-3.5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-                    />
-                  </svg>
-                  {formatDistance(yearData[0].stats.distance)} km
-                </span>
-              )}
-              {(filter === 'Run' || filter === 'Trail Run') &&
+              {selectedYear !== 'all' &&
+                (filter === 'Run' || filter === 'Trail Run') &&
                 yearData[0].stats.pace > 0 && (
-                  <span className="flex items-center gap-1 font-mono">
+                  <span className="flex items-center gap-1">
                     <svg
                       className="h-3.5 w-3.5"
                       fill="none"
@@ -879,7 +908,9 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                   </span>
                 )}
             </div>
-          )}
+          </div>
+        </footer>
+      )}
 
       {/* Gym: monthly frequency bars */}
       {isGym && gymMonthlyData.length > 0 && (

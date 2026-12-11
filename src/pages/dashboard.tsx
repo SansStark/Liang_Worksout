@@ -47,7 +47,7 @@ const TYPE_LABELS: Record<string, string> = {
   'Trail Run': '越野跑',
   Ride: '骑行',
   Hike: '徒步',
-  Workout: '训练',
+  Workout: '健身',
   Flight: '飞行',
   RoadTrip: '自驾',
   Train: '铁路',
