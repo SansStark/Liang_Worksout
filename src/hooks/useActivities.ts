@@ -4,7 +4,7 @@ import {
   locationForRun,
   typeForRun,
 } from '@/utils/utils';
-import activityData from '@/static/activities.json';
+import activityData from '@/static/displayActivities';
 import type { Activity } from '@/utils/utils';
 
 const activities: Activity[] = activityData;

@@ -18,7 +18,7 @@ import {
 } from 'recharts';
 import VirtualList from 'rc-virtual-list';
 import { useNavigate } from 'react-router-dom';
-import activities from '@/static/activities.json';
+import activities from '@/static/displayActivities';
 import styles from './style.module.css';
 import { ACTIVITY_TOTAL, LOADING_TEXT, TYPES_MAPPING } from '@/utils/const';
 import { totalStat } from '@assets/index';
