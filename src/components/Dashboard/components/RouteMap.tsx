@@ -56,7 +56,11 @@ export function RouteMap({
           </button>
         ) : (
           <span className="text-xs text-[var(--color-muted)]">
-            {data.features.length} {locale === 'zh' ? '条轨迹' : 'routes'}
+            {
+              new Set(data.features.map((feature) => feature.properties?.runId))
+                .size
+            }{' '}
+            {locale === 'zh' ? '条轨迹' : 'routes'}
           </span>
         )}
       </div>

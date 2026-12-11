@@ -1,5 +1,5 @@
 import React from 'react';
-import { pathForRun, colorFromType, Activity } from '@/utils/utils';
+import { pathsForRun, colorFromType, Activity } from '@/utils/utils';
 import styles from './style.module.css';
 
 interface RoutePreviewProps {
@@ -26,10 +26,9 @@ const RoutePreview: React.FC<RoutePreviewProps> = ({
 
   // Get all route coordinates
   const allCoordinates: Array<{ path: [number, number][]; color: string }> =
-    activitiesWithRoutes.map((activity) => {
-      const path = pathForRun(activity);
+    activitiesWithRoutes.flatMap((activity) => {
       const color = colorFromType(activity.type);
-      return { path, color };
+      return pathsForRun(activity).map((path) => ({ path, color }));
     });
 
   // Calculate bounding box for all routes

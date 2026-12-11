@@ -27,9 +27,10 @@ interface TracksPageProps {
   selectedActivity?: Activity | null;
 }
 
-function renderTrackSVG(summaryPolyline: string, size = 80): string {
+function renderTrackSVG(segments: string[], size = 80): string {
   try {
-    const coords = polyline.decode(summaryPolyline);
+    const paths = segments.map((segment) => polyline.decode(segment));
+    const coords = paths.flat();
     if (coords.length < 2) return '';
     const lats = coords.map((c) => c[0]);
     const lngs = coords.map((c) => c[1]);
@@ -42,12 +43,16 @@ function renderTrackSVG(summaryPolyline: string, size = 80): string {
     const scale = Math.min((size - 8) / lngRange, (size - 8) / latRange);
     const offsetX = (size - lngRange * scale) / 2;
     const offsetY = (size - latRange * scale) / 2;
-    return coords
-      .map(([lat, lng]) => {
-        const x = (lng - minLng) * scale + offsetX;
-        const y = size - ((lat - minLat) * scale + offsetY);
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      })
+    return paths
+      .map((path) =>
+        path
+          .map(([lat, lng], index) => {
+            const x = (lng - minLng) * scale + offsetX;
+            const y = size - ((lat - minLat) * scale + offsetY);
+            return `${index ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
+          })
+          .join(' ')
+      )
       .join(' ');
   } catch {
     return '';
@@ -69,9 +74,12 @@ const TrackThumb = memo(function TrackThumb({
   const points = useMemo(
     () =>
       activity.summary_polyline
-        ? renderTrackSVG(activity.summary_polyline, size)
+        ? renderTrackSVG(
+            activity.routeSegments ?? [activity.summary_polyline],
+            size
+          )
         : '',
-    [activity.summary_polyline]
+    [activity.summary_polyline, activity.routeSegments]
   );
   if (!points) return null;
   return (
@@ -89,8 +97,8 @@ const TrackThumb = memo(function TrackThumb({
         viewBox={`0 0 ${size} ${size}`}
         className={`transition-opacity ${selected ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}
       >
-        <polyline
-          points={points}
+        <path
+          d={points}
           fill="none"
           stroke={color}
           strokeWidth={selected ? '2' : '1.5'}

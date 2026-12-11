@@ -55,6 +55,7 @@ export interface Activity {
   start_date_local: string;
   location_country?: string | null;
   province?: string | null;
+  routeSegments?: string[];
   summary_polyline?: string | null;
   average_heartrate?: number | null;
   elevation_gain: number | null;
@@ -345,12 +346,15 @@ export const coordinateForMap = (coordinate: Coordinate): Coordinate =>
     ? coordinate
     : (gcoord.transform(coordinate, gcoord.GCJ02, gcoord.WGS84) as Coordinate);
 
-const pathForRun = (run: Activity): Coordinate[] => {
+const pathForRun = (
+  run: Activity,
+  encoded = run.summary_polyline
+): Coordinate[] => {
   try {
-    if (!run.summary_polyline) {
+    if (!encoded) {
       return [];
     }
-    const c = mapboxPolyline.decode(run.summary_polyline);
+    const c = mapboxPolyline.decode(encoded);
     // reverse lat long for mapbox
     c.forEach((arr) => {
       [arr[0], arr[1]] = coordinateForMap([arr[1], arr[0]]);
@@ -368,22 +372,29 @@ const pathForRun = (run: Activity): Coordinate[] => {
   }
 };
 
+const pathsForRun = (run: Activity): Coordinate[][] =>
+  run.routeSegments?.map((segment) => pathForRun(run, segment)) ?? [
+    pathForRun(run),
+  ];
+
 const geoJsonForRuns = (runs: Activity[]): FeatureCollection<LineString> => ({
   type: 'FeatureCollection',
-  features: runs.map((run) => {
-    const points = pathForRun(run);
+  features: runs.flatMap((run) => {
     const color = colorForRun(run);
-    return {
-      type: 'Feature',
-      properties: {
-        color: color,
-        activityType: run.type,
-      },
-      geometry: {
-        type: 'LineString',
-        coordinates: points,
-      },
-    };
+    return pathsForRun(run).map(
+      (points): Feature<LineString> => ({
+        type: 'Feature',
+        properties: {
+          color: color,
+          activityType: run.type,
+          runId: run.run_id,
+        },
+        geometry: {
+          type: 'LineString',
+          coordinates: points,
+        },
+      })
+    );
   }),
 });
 
@@ -727,7 +738,7 @@ export {
   scrollToMap,
   locationForRun,
   intComma,
-  pathForRun,
+  pathsForRun,
   geoJsonForRuns,
   geoJsonForMap,
   titleForRun,
