@@ -43,7 +43,6 @@ const SummaryPage = lazy(() =>
   }))
 );
 const TYPE_LABELS: Record<string, string> = {
-  Race: '比赛',
   Run: '跑步',
   'Trail Run': '越野跑',
   Ride: '骑行',
@@ -67,10 +66,10 @@ const DashboardContent = () => {
     () => orderActivityTypes(activities.map((a) => a.type)),
     [activities]
   );
-  const filter =
-    params.get('type') === 'Race' || types.includes(params.get('type') || '')
-      ? params.get('type')!
-      : 'all';
+  const raceOnly = params.get('race') === '1' || params.get('type') === 'Race';
+  const filter = types.includes(params.get('type') || '')
+    ? params.get('type')!
+    : 'all';
   const year = years.includes(params.get('year') || '')
     ? Number(params.get('year'))
     : null;
@@ -89,9 +88,10 @@ const DashboardContent = () => {
       activities.filter(
         (a) =>
           matchesActivityFilter(a, filter) &&
+          (!raceOnly || a.is_race) &&
           (year === null || a.start_date_local.startsWith(String(year)))
       ),
-    [activities, filter, year]
+    [activities, filter, raceOnly, year]
   );
   const exercise = useMemo(
     () => filtered.filter((a) => !isActivityExcludedFromTotals(a.type)),
@@ -114,6 +114,10 @@ const DashboardContent = () => {
   );
   const update = (values: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
+    if (next.get('type') === 'Race') {
+      next.delete('type');
+      next.set('race', '1');
+    }
     Object.entries(values).forEach(([key, value]) =>
       value == null ? next.delete(key) : next.set(key, value)
     );
@@ -126,6 +130,10 @@ const DashboardContent = () => {
       next.delete('province');
       if (year !== null && !activity.start_date_local.startsWith(String(year)))
         next.set('year', activity.start_date_local.slice(0, 4));
+      if (raceOnly && !activity.is_race) {
+        next.delete('race');
+        if (next.get('type') === 'Race') next.delete('type');
+      }
       if (!matchesActivityFilter(activity, filter)) next.delete('type');
     }
     navigate({
@@ -279,7 +287,7 @@ const DashboardContent = () => {
                   role="group"
                   aria-label="活动类型"
                 >
-                  {['all', ...types, 'Race'].map((type) => (
+                  {['all', ...types].map((type) => (
                     <button
                       key={type}
                       type="button"
@@ -301,6 +309,8 @@ const DashboardContent = () => {
                   ))}
                 </div>
                 <ActivityLog
+                  raceOnly={raceOnly}
+                  setRaceOnly={(value) => update({ race: value ? '1' : null })}
                   activities={filtered}
                   years={years.map(Number)}
                   year={year}
@@ -323,7 +333,14 @@ const DashboardContent = () => {
                 </p>
               </div>
               <aside className="flex min-w-0 flex-col gap-6 overflow-hidden">
-                <ProfileCard activities={allExercise} filter={filter} />
+                <ProfileCard
+                  activities={
+                    raceOnly
+                      ? allExercise.filter((a) => a.is_race)
+                      : allExercise
+                  }
+                  filter={filter}
+                />
                 <ChinaMap
                   activities={filtered}
                   filter={filter}

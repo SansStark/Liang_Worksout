@@ -25,6 +25,8 @@ interface ActivityLogProps {
   selectedActivity?: Activity | null;
   onSelectActivity?: (a: Activity | null) => void;
   filter?: SportFilter;
+  raceOnly?: boolean;
+  setRaceOnly?: (value: boolean) => void;
 }
 
 const PAGE_SIZE = 16;
@@ -50,6 +52,8 @@ export function ActivityLog({
   years,
   year,
   setYear,
+  raceOnly = false,
+  setRaceOnly,
   selectedActivity,
   onSelectActivity,
 }: ActivityLogProps) {
@@ -88,7 +92,7 @@ export function ActivityLog({
   const sorted = useMemo(() => {
     const filtered = activities.filter((a) => {
       const km = a.distance / 1000;
-      switch (distFilter) {
+      switch (raceOnly ? 'all' : distFilter) {
         case '10':
           return km >= 10;
         case '20':
@@ -102,7 +106,7 @@ export function ActivityLog({
     return filtered.sort((a, b) =>
       compareActivities(a, b, sortKey, sortDirection, locale)
     );
-  }, [activities, distFilter, sortKey, sortDirection, locale]);
+  }, [activities, distFilter, raceOnly, sortKey, sortDirection, locale]);
   const selectedId = selectedActivity?.run_id;
   const [previousSelection, setPreviousSelection] = useState(selectedId);
   const [previousSorted, setPreviousSorted] = useState(sorted);
@@ -176,8 +180,8 @@ export function ActivityLog({
       {/* Distance filter */}
       <div
         role="group"
-        aria-label={locale === 'zh' ? '距离筛选' : 'Distance filter'}
-        className="mb-5 flex items-center gap-2"
+        aria-label={locale === 'zh' ? '活动记录筛选' : 'Activity filters'}
+        className="mb-5 flex flex-wrap items-center gap-2"
       >
         {(
           [
@@ -185,17 +189,19 @@ export function ActivityLog({
             ['10', '10km+'],
             ['20', '20km+'],
             ['40', '40km+'],
-          ] as [DistanceFilter, string][]
+            ['race', locale === 'zh' ? '比赛' : 'Race'],
+          ] as [DistanceFilter | 'race', string][]
         ).map(([val, label]) => (
           <button
             key={val}
-            aria-pressed={distFilter === val}
+            aria-pressed={(raceOnly ? 'race' : distFilter) === val}
             onClick={() => {
-              onSelectActivity?.(null);
-              setDistFilter(val);
+              if (raceOnly || val === 'race') setRaceOnly?.(val === 'race');
+              else onSelectActivity?.(null);
+              setDistFilter(val === 'race' ? 'all' : val);
               setPage(0);
             }}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${distFilter === val ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)]'}`}
+            className={`rounded-full px-3 py-1 text-xs font-medium ${(raceOnly ? 'race' : distFilter) === val ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)]'}`}
           >
             {label}
           </button>
