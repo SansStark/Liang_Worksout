@@ -51,6 +51,7 @@ export interface Activity {
   type: string;
   source?: string;
   subtype?: string;
+  is_race?: boolean;
   start_date: string;
   start_date_local: string;
   location_country?: string | null;

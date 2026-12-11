@@ -321,6 +321,7 @@
 },
 {
 "run_id": 5022909175,
+"is_race": true,
 "name": "PBP100，爬坡干死人，放坡被人干。",
 "distance": 129998.0,
 "moving_time": "5:00:34",
@@ -581,6 +582,7 @@
 },
 {
 "run_id": 5180780800,
+"is_race": true,
 "name": "北自联昌平站Morning Ride",
 "distance": 77576.6,
 "moving_time": "2:44:28",
@@ -929,6 +931,7 @@
 },
 {
 "run_id": 5304304993,
+"is_race": true,
 "name": "银锤男Morning Ride",
 "distance": 36361.4,
 "moving_time": "1:11:35",
@@ -1068,6 +1071,7 @@
 },
 {
 "run_id": 5380245598,
+"is_race": true,
 "name": "太菜了，瞎逼骑Morning Ride",
 "distance": 22506.9,
 "moving_time": "1:06:42",
@@ -10963,6 +10967,7 @@
 },
 {
 "run_id": 9865905654,
+"is_race": true,
 "name": "北大&北航期初联合测试赛5Ktest",
 "distance": 5010.2,
 "moving_time": "0:19:05",
@@ -12657,6 +12662,7 @@
 },
 {
 "run_id": 10122110919,
+"is_race": true,
 "name": "😭😭😭一家人来给我加油，跑崩了，难受，中途还岔气了好几公里",
 "distance": 20974.4,
 "moving_time": "1:23:42",
@@ -14118,6 +14124,7 @@
 },
 {
 "run_id": 10319786239,
+"is_race": true,
 "name": "12.3 北航北大10K联合测速",
 "distance": 10009.1,
 "moving_time": "0:36:40",
@@ -18586,6 +18593,7 @@
 },
 {
 "run_id": 11228072934,
+"is_race": true,
 "name": "南百第五，航行天下牛逼",
 "distance": 10154.6,
 "moving_time": "0:37:48",
@@ -18915,6 +18923,7 @@
 },
 {
 "run_id": 11271987800,
+"is_race": true,
 "name": "天津津南半马赛中赛 亚军",
 "distance": 21168.5,
 "moving_time": "1:22:09",
@@ -19957,6 +19966,7 @@
 },
 {
 "run_id": 11438589353,
+"is_race": true,
 "name": "3K破10",
 "distance": 3014.3,
 "moving_time": "0:10:00",
@@ -21227,6 +21237,7 @@
 },
 {
 "run_id": 11661635340,
+"is_race": true,
 "name": "高百分站赛-济南站",
 "distance": 5510.1,
 "moving_time": "0:19:43",
@@ -24470,6 +24481,7 @@
 },
 {
 "run_id": 12689231982,
+"is_race": true,
 "name": "香山登山节比赛",
 "distance": 18688.3,
 "moving_time": "2:16:40",
@@ -25570,6 +25582,7 @@
 },
 {
 "run_id": 12801267481,
+"is_race": true,
 "name": "2024高百北京站 人大通州版（大雾版）",
 "distance": 4020.1,
 "moving_time": "0:14:22",
@@ -26511,6 +26524,7 @@
 },
 {
 "run_id": 12919409569,
+"is_race": true,
 "name": "16K@340",
 "distance": 16006.9,
 "moving_time": "0:58:42",
@@ -26887,6 +26901,7 @@
 },
 {
 "run_id": 12969161727,
+"is_race": true,
 "name": "凯乐石训练赛，捡个漏🥇",
 "distance": 9494.1,
 "moving_time": "0:56:22",
@@ -27222,6 +27237,7 @@
 },
 {
 "run_id": 13020463915,
+"is_race": true,
 "name": "北大北航联合测速 拉垮36:01",
 "distance": 10010.9,
 "moving_time": "0:36:02",
@@ -33544,6 +33560,7 @@
 },
 {
 "run_id": 13894353759,
+"is_race": true,
 "name": "环浙步道系列赛暨径山徒步赛站台！🥈",
 "distance": 22443.8,
 "moving_time": "2:33:01",
@@ -33717,6 +33734,7 @@
 },
 {
 "run_id": 13959587850,
+"is_race": true,
 "name": "25临平半马 喜提PW",
 "distance": 21223.1,
 "moving_time": "1:28:32",
@@ -34086,6 +34104,7 @@
 },
 {
 "run_id": 14025252216,
+"is_race": true,
 "name": "杭州梦想小镇半马PB",
 "distance": 21189.1,
 "moving_time": "1:19:23",
@@ -34283,6 +34302,7 @@
 },
 {
 "run_id": 14092381080,
+"is_race": true,
 "name": "海淀10K精英赛，意料之中P（跑）B（崩）",
 "distance": 10055.9,
 "moving_time": "0:38:58",
@@ -34534,6 +34554,7 @@
 },
 {
 "run_id": 14161005614,
+"is_race": true,
 "name": "2025南百，航行天下第七",
 "distance": 10065.2,
 "moving_time": "0:37:32",
@@ -34672,6 +34693,7 @@
 },
 {
 "run_id": 14228076812,
+"is_race": true,
 "name": "上海半马，安全完赛",
 "distance": 21313.8,
 "moving_time": "1:28:27",
@@ -34847,6 +34869,7 @@
 },
 {
 "run_id": 14287080624,
+"is_race": true,
 "name": "余杭高峰速攀赛",
 "distance": 5759.1,
 "moving_time": "1:01:03",
@@ -35301,6 +35324,7 @@
 },
 {
 "run_id": 14381151185,
+"is_race": true,
 "name": "环闲林湖跑山赛第二🥈",
 "distance": 27418.0,
 "moving_time": "3:29:09",
@@ -35565,6 +35589,7 @@
 },
 {
 "run_id": 14658069885,
+"is_race": true,
 "name": "2025太舞崇礼之巅越野赛",
 "distance": 40714.0,
 "moving_time": "5:27:02",
@@ -35731,6 +35756,7 @@
 },
 {
 "run_id": 14802499992,
+"is_race": true,
 "name": "2025崇礼云顶跑山赛安全完赛",
 "distance": 42250.0,
 "moving_time": "4:42:10",
@@ -35995,6 +36021,7 @@
 },
 {
 "run_id": 14949501683,
+"is_race": true,
 "name": "太行山径赛60k",
 "distance": 57431.6,
 "moving_time": "9:33:18",
@@ -37448,6 +37475,7 @@
 },
 {
 "run_id": 15472527657,
+"is_race": true,
 "name": "8月奥森不限速5k测速",
 "distance": 4981.4,
 "moving_time": "0:18:08",
@@ -37879,6 +37907,7 @@
 },
 {
 "run_id": 15554736064,
+"is_race": true,
 "name": "东北100 55k",
 "distance": 54033.2,
 "moving_time": "8:28:05",
@@ -38774,6 +38803,7 @@
 },
 {
 "run_id": 15725532594,
+"is_race": true,
 "name": "2025秋季期初测速-5k",
 "distance": 5008.4,
 "moving_time": "0:17:41",
@@ -39283,6 +39313,7 @@
 },
 {
 "run_id": 15872624158,
+"is_race": true,
 "name": "接力长城抚仙湖站",
 "distance": 15270.0,
 "moving_time": "1:05:40",
@@ -39962,6 +39993,7 @@
 },
 {
 "run_id": 15947828864,
+"is_race": true,
 "name": "2025高百北京站",
 "distance": 3999.0,
 "moving_time": "0:14:07",
@@ -41137,6 +41169,7 @@
 },
 {
 "run_id": 16112016878,
+"is_race": true,
 "name": "海淀首马 轻松破三",
 "distance": 42501.2,
 "moving_time": "2:56:48",
@@ -41468,6 +41501,7 @@
 },
 {
 "run_id": 16167843735,
+"is_race": true,
 "name": "校运会5000米第一🏅",
 "distance": 5012.1,
 "moving_time": "0:18:27",
@@ -41621,6 +41655,7 @@
 },
 {
 "run_id": 16176107061,
+"is_race": true,
 "name": "25校运会1千米第一🏆",
 "distance": 1015.4,
 "moving_time": "0:02:56",
@@ -41658,6 +41693,7 @@
 },
 {
 "run_id": 16186550443,
+"is_race": true,
 "name": "骆驼户外赛🥇",
 "distance": 16886.6,
 "moving_time": "2:09:48",
@@ -41858,6 +41894,7 @@
 },
 {
 "run_id": 16256931306,
+"is_race": true,
 "name": "良乡接力第四名with hr,磊、晴",
 "distance": 4911.4,
 "moving_time": "0:16:43",
@@ -42270,6 +42307,7 @@
 },
 {
 "run_id": 16327192134,
+"is_race": true,
 "name": "2025北马 with 飞哥 首马破三",
 "distance": 42672.5,
 "moving_time": "2:58:30",
@@ -42697,6 +42735,7 @@
 },
 {
 "run_id": 16389312022,
+"is_race": true,
 "name": "2025昌平苹果1+1接力",
 "distance": 7066.7,
 "moving_time": "0:25:53",
@@ -43396,6 +43435,7 @@
 },
 {
 "run_id": 16461212103,
+"is_race": true,
 "name": "25北航冬季长跑节 🥈",
 "distance": 3005.1,
 "moving_time": "0:10:18",
@@ -45637,6 +45677,7 @@
 },
 {
 "run_id": 16851130085,
+"is_race": true,
 "name": "备赛重马第四周：周六10k比赛，25年的10公里PB，虽迟但到！",
 "distance": 9996.7,
 "moving_time": "0:35:42",
@@ -46971,6 +47012,7 @@
 },
 {
 "run_id": 17087999788,
+"is_race": true,
 "name": "2026重庆马拉松 PB25021",
 "distance": 42504.7,
 "moving_time": "2:50:23",
@@ -52202,6 +52244,7 @@
 },
 {
 "run_id": 18711370163,
+"is_race": true,
 "name": "司马台40公里，安全完赛",
 "distance": 42736.0,
 "moving_time": "7:00:15",
@@ -56570,6 +56613,7 @@
 },
 {
 "run_id": 19957390561,
+"is_race": true,
 "name": "三奥雪山天空越野赛第四名拿下",
 "distance": 49429.4,
 "moving_time": "7:09:19",
@@ -56896,6 +56940,7 @@
 },
 {
 "run_id": 20040835603,
+"is_race": true,
 "name": "京西古道越野赛20公里组别第五名",
 "distance": 23014.1,
 "moving_time": "2:23:16",
@@ -57392,6 +57437,7 @@
 },
 {
 "run_id": 20136588338,
+"is_race": true,
 "name": "期初9月5k测试",
 "distance": 5003.4,
 "moving_time": "0:17:54",
@@ -57849,6 +57895,7 @@
 },
 {
 "run_id": 20234043343,
+"is_race": true,
 "name": "扎进野路子越野赛第7️⃣名，错失站台",
 "distance": 18197.1,
 "moving_time": "1:47:32",
@@ -58305,6 +58352,7 @@
 },
 {
 "run_id": 20332580761,
+"is_race": true,
 "name": "金山岭长城越野赛",
 "distance": 50247.3,
 "moving_time": "7:24:09",
@@ -58773,6 +58821,7 @@
 },
 {
 "run_id": 20457312386,
+"is_race": true,
 "name": "10月，5000m测速",
 "distance": 5003.6,
 "moving_time": "0:17:02",

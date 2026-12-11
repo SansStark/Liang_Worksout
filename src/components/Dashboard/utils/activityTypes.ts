@@ -1,3 +1,13 @@
+import type { Activity } from '../types';
+
+export function matchesActivityFilter(
+  activity: Activity,
+  filter: string
+): boolean {
+  if (filter === 'Race') return activity.is_race === true;
+  return filter === 'all' || activity.type === filter;
+}
+
 export const isRunning = (type: string): boolean =>
   ['run', 'running', 'trailrun', 'virtualrun'].includes(
     type.replace(/[\s_-]/g, '').toLowerCase()

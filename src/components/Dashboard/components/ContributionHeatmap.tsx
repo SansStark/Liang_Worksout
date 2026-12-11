@@ -1,3 +1,4 @@
+import { matchesActivityFilter } from '../utils/activityTypes';
 import { memo, useMemo, useRef, useState } from 'react';
 import { exportCard } from '../utils/exportCard';
 import type { Activity, SportFilter } from '../types';
@@ -70,6 +71,7 @@ function getColorAll(typeRatio: number, displayType: string): string {
 function typeLabel(type: string, locale: string): string {
   const map: Record<string, { zh: string; en: string }> = {
     'Trail Run': { zh: '越野跑', en: 'Trail Run' },
+    Race: { zh: '比赛', en: 'Race' },
     Run: { zh: '跑步', en: 'Run' },
     Ride: { zh: '骑行', en: 'Ride' },
     Hike: { zh: '徒步', en: 'Hike' },
@@ -228,7 +230,7 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
       inputActivities.filter((a) =>
         filter === 'all'
           ? !isActivityExcludedFromTotals(a.type)
-          : a.type === filter
+          : matchesActivityFilter(a, filter)
       ),
     [inputActivities, filter]
   );

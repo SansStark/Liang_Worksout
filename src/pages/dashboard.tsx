@@ -26,6 +26,7 @@ import { CalendarWidget } from '@/components/Dashboard/components/CalendarWidget
 import { PersonalBest } from '@/components/Dashboard/components/PersonalBest';
 import {
   isRunning,
+  matchesActivityFilter,
   orderActivityTypes,
 } from '@/components/Dashboard/utils/activityTypes';
 import '@/components/Dashboard/index.css';
@@ -42,6 +43,7 @@ const SummaryPage = lazy(() =>
   }))
 );
 const TYPE_LABELS: Record<string, string> = {
+  Race: '比赛',
   Run: '跑步',
   'Trail Run': '越野跑',
   Ride: '骑行',
@@ -65,9 +67,10 @@ const DashboardContent = () => {
     () => orderActivityTypes(activities.map((a) => a.type)),
     [activities]
   );
-  const filter = types.includes(params.get('type') || '')
-    ? params.get('type')!
-    : 'all';
+  const filter =
+    params.get('type') === 'Race' || types.includes(params.get('type') || '')
+      ? params.get('type')!
+      : 'all';
   const year = years.includes(params.get('year') || '')
     ? Number(params.get('year'))
     : null;
@@ -85,7 +88,7 @@ const DashboardContent = () => {
     () =>
       activities.filter(
         (a) =>
-          (filter === 'all' || a.type === filter) &&
+          matchesActivityFilter(a, filter) &&
           (year === null || a.start_date_local.startsWith(String(year)))
       ),
     [activities, filter, year]
@@ -123,7 +126,7 @@ const DashboardContent = () => {
       next.delete('province');
       if (year !== null && !activity.start_date_local.startsWith(String(year)))
         next.set('year', activity.start_date_local.slice(0, 4));
-      if (filter !== 'all' && activity.type !== filter) next.delete('type');
+      if (!matchesActivityFilter(activity, filter)) next.delete('type');
     }
     navigate({
       pathname: '/',
@@ -276,7 +279,7 @@ const DashboardContent = () => {
                   role="group"
                   aria-label="活动类型"
                 >
-                  {['all', ...types].map((type) => (
+                  {['all', ...types, 'Race'].map((type) => (
                     <button
                       key={type}
                       type="button"

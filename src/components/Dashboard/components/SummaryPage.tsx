@@ -12,7 +12,7 @@ import type { Activity } from '../types';
 import { useLocale } from '../hooks/useLocale';
 import { formatPace } from '../hooks/useActivities';
 import { formatSpeed, isActivityExcludedFromTotals } from '@/utils/utils';
-import { isRunning } from '../utils/activityTypes';
+import { isRunning, matchesActivityFilter } from '../utils/activityTypes';
 import {
   groupSummary,
   summaryKey,
@@ -241,7 +241,7 @@ export function SummaryPage({
       groupSummary(
         activities.filter(
           (a) =>
-            (sport === 'all' || a.type === sport) &&
+            matchesActivityFilter(a, sport) &&
             (year === 'all' || summaryKeyYear(a, period) === year)
         ),
         period
@@ -279,9 +279,13 @@ export function SummaryPage({
               }}
             >
               <option value="all">{zh ? '全部运动' : 'All sports'}</option>
-              {sports.map((s) => (
+              {[...sports, 'Race'].map((s) => (
                 <option key={s} value={s}>
-                  {zh && s === 'Trail Run' ? '越野跑' : s}
+                  {zh && s === 'Race'
+                    ? '比赛'
+                    : zh && s === 'Trail Run'
+                      ? '越野跑'
+                      : s}
                 </option>
               ))}
             </select>
