@@ -34,6 +34,7 @@ type DistanceFilter = 'all' | '10' | '20' | '40';
 function typeIcon(type: string): string {
   const icons: Record<string, string> = {
     Run: '🏃',
+    'Trail Run': '🏃',
     Ride: '🚴',
     Hike: '🥾',
     Workout: '🏋',

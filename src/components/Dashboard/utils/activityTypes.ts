@@ -17,7 +17,7 @@ export const isCycling = (type: string): boolean =>
   ].includes(type.replace(/[\s_-]/g, '').toLowerCase());
 
 export function orderActivityTypes(types: string[]): string[] {
-  const preferred = ['Run', 'Ride', 'Hike', 'Workout'];
+  const preferred = ['Run', 'Trail Run', 'Ride', 'Hike', 'Workout'];
   const unique = [...new Set(types)];
   return [
     ...preferred.filter((type) => unique.includes(type)),

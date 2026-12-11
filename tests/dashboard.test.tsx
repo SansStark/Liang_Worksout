@@ -125,7 +125,7 @@ test('track wall keeps individual qualifying activities and excludes short rides
     isTrackWallActivity({ type: 'Run', distance: 5000, summary_polyline: '' }),
     false
   );
-  assert.equal(TRACK_WALL_COLORS[trackWallType('TrailRun')], '#f97316');
+  assert.equal(TRACK_WALL_COLORS[trackWallType('TrailRun')], '#ef4444');
   assert.equal(TRACK_WALL_COLORS[trackWallType('GravelRide')], '#3b82f6');
   assert.equal(TRACK_WALL_COLORS[trackWallType('Hike')], '#22c55e');
 });

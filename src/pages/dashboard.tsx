@@ -43,6 +43,7 @@ const SummaryPage = lazy(() =>
 );
 const TYPE_LABELS: Record<string, string> = {
   Run: '跑步',
+  'Trail Run': '越野跑',
   Ride: '骑行',
   Hike: '徒步',
   Workout: '训练',

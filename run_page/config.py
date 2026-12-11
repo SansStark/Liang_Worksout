@@ -37,6 +37,7 @@ TYPE_DICT = {
     "RUN": "Run",
     "Run": "Run",
     "track_running": "Run",
+    "TrailRun": "Trail Run",
     "trail_running": "Trail Run",
     "cycling": "Ride",
     "CYCLING": "Ride",

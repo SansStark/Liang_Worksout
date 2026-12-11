@@ -194,7 +194,7 @@ export {
 
 const green = 'rgb(0,237,94)';
 const cyan = 'rgb(112,243,255)';
-const IKB = 'rgb(0,47,167)';
+export const DASHBOARD_TRAIL_RUN_COLOR = '#ef4444';
 const dark_vanilla = 'rgb(228,212,220)';
 const gold = 'rgb(242,190,69)';
 const purple = 'rgb(154,118,252)';
@@ -243,7 +243,7 @@ export const ROAD_TRIP_COLOR = [purple, purple];
 export const FLIGHT_COLOR = [dark_vanilla, dark_vanilla];
 export const KAYAKING_COLOR = [red, red];
 export const SNOWBOARD_COLOR = [dark_vanilla, dark_vanilla];
-export const TRAIL_RUN_COLOR = [IKB, IKB];
+export const TRAIL_RUN_COLOR = [DASHBOARD_TRAIL_RUN_COLOR, DASHBOARD_TRAIL_RUN_COLOR];
 export const WORKOUT_COLOR = [DASHBOARD_WORKOUT_COLOR, DASHBOARD_WORKOUT_COLOR];
 export const PROVINCE_FILL_COLOR = '#47b8e0';
 export const COUNTRY_FILL_COLOR = dark_vanilla;
@@ -256,7 +256,7 @@ export const CYCLING_COLOR_DARK = DASHBOARD_RIDE_COLOR;
 // Single run animation colors
 export const SINGLE_RUN_COLOR_LIGHT = DASHBOARD_RUN_COLOR;
 export const SINGLE_RUN_COLOR_DARK = DASHBOARD_RUN_COLOR;
-export const RUN_TRAIL_COLOR = DASHBOARD_RUN_COLOR;
+export const RUN_TRAIL_COLOR = DASHBOARD_TRAIL_RUN_COLOR;
 export const CYCLING_COLOR = DASHBOARD_RIDE_COLOR;
 export const HIKING_COLOR = DASHBOARD_HIKE_COLOR;
 export const WALKING_COLOR = HIKING_COLOR;

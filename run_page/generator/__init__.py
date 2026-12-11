@@ -34,6 +34,11 @@ IGNORE_BEFORE_SAVING = os.getenv("IGNORE_BEFORE_SAVING", "").lower() in {
     "yes",
     "on",
 }
+# stravalib 0.10 only deserializes keys declared on the Activity class.
+LEGACY_SPORT_TYPE = not hasattr(stravalib.model.Activity, "sport_type")
+if LEGACY_SPORT_TYPE:
+    stravalib.model.Activity.sport_type = None
+
 STRAVA_STREAM_RESOLUTION = os.getenv("STRAVA_STREAM_RESOLUTION")
 
 
@@ -174,8 +179,11 @@ class Generator:
             strava_activity_type = (
                 getattr(activity, "sport_type", None) or activity.type
             )
+            # Keep legacy imports in their existing groups, except for trail runs.
+            if LEGACY_SPORT_TYPE and isinstance(activity, stravalib.model.Activity) and strava_activity_type != "TrailRun":
+                strava_activity_type = activity.type
             activity_type = normalize_activity_type(strava_activity_type)
-            if self.only_run and activity_type != "Run":
+            if self.only_run and activity_type not in {"Run", "Trail Run"}:
                 continue
             incoming_polyline = _activity_polyline(activity)
             existing_activity = (
@@ -330,7 +338,7 @@ class Generator:
         # if sub_type is not in the db, just add an empty string to it
         query = self.session.query(Activity).filter(Activity.distance > 0.1)
         if self.only_run:
-            query = query.filter(Activity.type == "Run")
+            query = query.filter(Activity.type.in_(["Run", "Trail Run"]))
 
         activities = query.order_by(Activity.start_date_local)
         activity_list = []

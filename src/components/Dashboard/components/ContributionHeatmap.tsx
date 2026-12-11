@@ -23,14 +23,17 @@ interface HeatmapProps {
 }
 
 // Map any activity type to the 4 display categories
-function toDisplayType(type: string): 'Run' | 'Ride' | 'Hike' | 'Training' {
-  if (type === 'Run') return 'Run';
+function toDisplayType(
+  type: string
+): 'Run' | 'Trail Run' | 'Ride' | 'Hike' | 'Training' {
+  if (type === 'Trail Run' || type === 'Run') return type;
   if (type === 'Ride') return 'Ride';
   if (type === 'Hike') return 'Hike';
   return 'Training';
 }
 
 const TYPE_PALETTES: Record<string, string[]> = {
+  'Trail Run': ['#fecaca', '#f87171', '#ef4444', '#dc2626'],
   Run: ['#fed7aa', '#fb923c', '#f97316', '#ea580c'],
   Ride: ['#bfdbfe', '#60a5fa', '#3b82f6', '#2563eb'],
   Hike: ['#bbf7d0', '#4ade80', '#22c55e', '#16a34a'],
@@ -43,6 +46,7 @@ function getColor(distance: number, max: number, filter: SportFilter): string {
   const level = Math.ceil(Math.min(distance / max, 1) * 4);
   const colors: Record<string, string[]> = {
     all: ['#eef2bd', '#dce68a', '#b7c64b', '#879629'],
+    'Trail Run': TYPE_PALETTES['Trail Run'],
     Run: TYPE_PALETTES.Run,
     Ride: TYPE_PALETTES.Ride,
     Hike: TYPE_PALETTES.Hike,
@@ -65,6 +69,7 @@ function getColorAll(typeRatio: number, displayType: string): string {
 
 function typeLabel(type: string, locale: string): string {
   const map: Record<string, { zh: string; en: string }> = {
+    'Trail Run': { zh: '越野跑', en: 'Trail Run' },
     Run: { zh: '跑步', en: 'Run' },
     Ride: { zh: '骑行', en: 'Ride' },
     Hike: { zh: '徒步', en: 'Hike' },
@@ -83,7 +88,7 @@ function typeLabel(type: string, locale: string): string {
 // Dominant display type for a day (by distance; Training is fallback)
 function dominantDisplayType(
   acts: Activity[]
-): 'Run' | 'Ride' | 'Hike' | 'Training' {
+): 'Run' | 'Trail Run' | 'Ride' | 'Hike' | 'Training' {
   if (acts.length === 0) return 'Training';
   const sorted = [...acts].sort((a, b) => b.distance - a.distance);
   return toDisplayType(sorted[0].type);
@@ -104,7 +109,9 @@ export function buildYearGrid(
     (s, a) => s + parseMovingTime(a.moving_time),
     0
   );
-  const runs = yearActivities.filter((a) => a.type === 'Run');
+  const runs = yearActivities.filter(
+    (a) => a.type === 'Run' || a.type === 'Trail Run'
+  );
   // Average pace as distance-weighted mean speed (totalDistance / totalTime),
   // not an arithmetic mean of per-run speeds. M5 fix.
   const runDistance = runs.reduce((s, a) => s + a.distance, 0);
@@ -133,6 +140,7 @@ export function buildYearGrid(
   // Per-type max (for "all" mode per-type intensity)
   // Training uses time (seconds), others use distance
   const typeMaxMap: Record<string, number> = {
+    'Trail Run': 1,
     Run: 1,
     Ride: 1,
     Hike: 1,
@@ -286,8 +294,8 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
         )
         .map((a) => toDisplayType(a.type))
     );
-    return (['Run', 'Ride', 'Hike', 'Training'] as const).filter((t) =>
-      types.has(t)
+    return (['Run', 'Trail Run', 'Ride', 'Hike', 'Training'] as const).filter(
+      (t) => types.has(t)
     );
   }, [activities, selectedYear, isAll]);
 
@@ -849,24 +857,25 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                   {formatDistance(yearData[0].stats.distance)} km
                 </span>
               )}
-              {filter === 'Run' && yearData[0].stats.pace > 0 && (
-                <span className="flex items-center gap-1 font-mono">
-                  <svg
-                    className="h-3.5 w-3.5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
-                    />
-                  </svg>
-                  {formatPace(yearData[0].stats.pace)}
-                </span>
-              )}
+              {(filter === 'Run' || filter === 'Trail Run') &&
+                yearData[0].stats.pace > 0 && (
+                  <span className="flex items-center gap-1 font-mono">
+                    <svg
+                      className="h-3.5 w-3.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+                      />
+                    </svg>
+                    {formatPace(yearData[0].stats.pace)}
+                  </span>
+                )}
             </div>
           )}
 

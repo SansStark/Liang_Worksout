@@ -459,6 +459,8 @@ const colorForRun = (run: Activity): string => {
   const dynamicRunColor = getRuntimeRunColor();
   const dynamicCyclingColor = getCyclingColor();
   switch (run.type) {
+    case 'Trail Run':
+      return RUN_TRAIL_COLOR;
     case 'Run': {
       if (run.subtype === 'trail') {
         return RUN_TRAIL_COLOR;

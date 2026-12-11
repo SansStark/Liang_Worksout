@@ -281,7 +281,7 @@ export function SummaryPage({
               <option value="all">{zh ? '全部运动' : 'All sports'}</option>
               {sports.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {zh && s === 'Trail Run' ? '越野跑' : s}
                 </option>
               ))}
             </select>

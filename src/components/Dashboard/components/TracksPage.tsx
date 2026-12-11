@@ -187,7 +187,10 @@ export function TracksPage({
     for (const activity of base) {
       totalDist += activity.distance;
       totalTime += parseMovingTime(activity.moving_time);
-      if (activity.type === 'Run' && activity.average_speed > 0) {
+      if (
+        (activity.type === 'Run' || activity.type === 'Trail Run') &&
+        activity.average_speed > 0
+      ) {
         speed += activity.average_speed;
         runs++;
       }
@@ -235,6 +238,11 @@ export function TracksPage({
   const selectedDurationLabel = `${Math.floor(selectedSeconds / 3600) ? Math.floor(selectedSeconds / 3600) + 'h ' : ''}${Math.floor((selectedSeconds % 3600) / 60)}m`;
 
   const allSportTabs: { label: string; value: SportType; color: string }[] = [
+    {
+      label: locale === 'zh' ? '越野跑' : 'Trail Run',
+      value: 'Trail Run',
+      color: TRACK_WALL_COLORS['Trail Run'],
+    },
     { label: locale === 'zh' ? '跑步' : 'Run', value: 'Run', color: '#f97316' },
     {
       label: locale === 'zh' ? '骑行' : 'Ride',
