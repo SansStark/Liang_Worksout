@@ -65653,5 +65653,27 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 2
+},
+{
+"run_id": 21315414540,
+"name": "午间远足",
+"distance": 2773.4,
+"moving_time": "0:46:09",
+"type": "Hike",
+"start_date": "2026-12-12 04:21:58+00:00",
+"start_date_local": "2026-12-12 12:21:58",
+"location_country": "北京航空航天大学（沙河校区）, 9, 高教园南三街, 沙河镇, 昌平区, 北京市, 102206, 中国",
+"summary_polyline": "opatFaordUv@UCCULQDIPSNBP?^ERBHi@h@WN_@LkAX_@Lg@VMJUH_@@[RWFB`Au@XED@TVhB`BrJr@rECLQFmDhA{@RQVAHD`AG\\AZtAbI?XERLRJr@B@VGt@EE?ECAEFJJ?DE?E?DBAUFGKBHDBD?DE@ECFI@CACK?LFCLBv@QV@dBk@DNg@RkA^QNYBg@XO@?@e@JEC?I?NHCMB@KEESmAEK?KDMAc@OoAWoA[_CQ_AAQFOIiAHSNIhDeAf@ULCb@Uh@SPQBS]qB[sAYiBMk@QsAKi@UaBGu@Mq@EKGCCQ@Mf@SJ?XO\\IDSFAJEFBJGHBd@MHEBGTEHBHfARrALhATjARp@D@RIL?LE",
+"average_heartrate": 86.6,
+"average_speed": 1.002,
+"elevation_gain": 6.0,
+"source": "strava",
+"temperature_min": -2.4,
+"temperature_max": -2.0,
+"temperature_source": "open-meteo",
+"weather_code": 2,
+"weather_source": "open-meteo",
+"streak": 3,
+"province": "北京市"
 }
 ]
