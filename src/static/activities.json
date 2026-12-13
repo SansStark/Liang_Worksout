@@ -65691,5 +65691,21 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 3
+},
+{
+"run_id": 21331635830,
+"name": "第1️⃣0️⃣4️⃣天丨练胸with杰、晨",
+"distance": 0.0,
+"moving_time": "0:51:58",
+"type": "Workout",
+"start_date": "2026-12-13 12:19:36+00:00",
+"start_date_local": "2026-12-13 20:19:36",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 116.0,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 4
 }
 ]
