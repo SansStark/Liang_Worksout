@@ -65675,5 +65675,21 @@
 "weather_source": "open-meteo",
 "streak": 3,
 "province": "北京市"
+},
+{
+"run_id": 21318180421,
+"name": "第1️⃣0️⃣3️⃣天丨练背with聶、晨",
+"distance": 0.0,
+"moving_time": "1:06:14",
+"type": "Workout",
+"start_date": "2026-12-12 10:16:12+00:00",
+"start_date_local": "2026-12-12 18:16:12",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 105.5,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 3
 }
 ]
