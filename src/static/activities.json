@@ -65707,5 +65707,37 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 4
+},
+{
+"run_id": 21338614667,
+"name": "午间游泳",
+"distance": 800.0,
+"moving_time": "0:29:20",
+"type": "Swim",
+"start_date": "2026-12-14 04:58:04+00:00",
+"start_date_local": "2026-12-14 12:58:04",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 124.7,
+"average_speed": 0.455,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 5
+},
+{
+"run_id": 21342485643,
+"name": "第1️⃣0️⃣5️⃣天丨练肩",
+"distance": 0.0,
+"moving_time": "0:49:38",
+"type": "Workout",
+"start_date": "2026-12-14 13:14:30+00:00",
+"start_date_local": "2026-12-14 21:14:30",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 108.7,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 5
 }
 ]
