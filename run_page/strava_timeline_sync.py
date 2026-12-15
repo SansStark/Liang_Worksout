@@ -1,6 +1,8 @@
 """Bounded, resumable Strava timeline backfill with per-activity static files."""
 
 import argparse
+import gzip
+from http.client import IncompleteRead
 import json
 import os
 import time
@@ -11,6 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from strava_elevation_preview import categorized_climbs
+from race_splits import race_splits
 from strava_pace_preview import (
     ROOT,
     OUTPUT as LEGACY_OUTPUT,
@@ -24,6 +27,7 @@ STORE = ROOT / "public" / "data" / "activity-timelines"
 ACTIVITIES = ROOT / "src" / "static" / "activities.json"
 SCHEMA = 1
 CONTENT_SCHEMA = 4
+SPLITS_VERSION = 1
 RUNS = {"run", "running", "trailrun", "virtualrun"}
 RIDES = {
     "ride",
@@ -69,7 +73,11 @@ def sport_group(activity):
     return (
         "run"
         if kind in RUNS
-        else "ride" if kind in RIDES else "hike" if kind in {"hike", "hiking"} else None
+        else "ride"
+        if kind in RIDES
+        else "hike"
+        if kind in {"hike", "hiking"}
+        else None
     )
 
 
@@ -89,6 +97,10 @@ def core_checked(item, activity):
     )
 
 
+def needs_splits(activity):
+    return bool(activity.get("is_race")) and sport_group(activity) == "run"
+
+
 def fully_checked(item, activity):
     speed_checked = (
         sport_group(activity) != "ride"
@@ -99,6 +111,7 @@ def fully_checked(item, activity):
         core_checked(item, activity)
         and bool(item.get("route_checked_at"))
         and speed_checked
+        and (not needs_splits(activity) or item.get("splits_version") == SPLITS_VERSION)
         and (sport_group(activity) != "run" or bool(item.get("heartrate_checked_at")))
     )
 
@@ -211,8 +224,9 @@ class TimelineClient:
     def update_limits(self, headers):
         budgets = []
         for prefix in ("X-ReadRateLimit", "X-RateLimit"):
-            limits, usage = headers.get(prefix + "-Limit"), headers.get(
-                prefix + "-Usage"
+            limits, usage = (
+                headers.get(prefix + "-Limit"),
+                headers.get(prefix + "-Usage"),
             )
             if not limits or not usage:
                 continue
@@ -250,12 +264,16 @@ class TimelineClient:
             headers={
                 "Authorization": "Bearer " + self.token,
                 "Cache-Control": "no-cache",
+                "Accept-Encoding": "gzip",
             },
         )
         try:
             with urlopen(request, timeout=40) as response:
                 self.update_limits(response.headers)
-                return json.load(response)
+                data = response.read()
+                if response.headers.get("Content-Encoding") == "gzip":
+                    data = gzip.decompress(data)
+                return json.loads(data)
         except HTTPError as error:
             self.update_limits(error.headers)
             if error.code == 429:
@@ -263,12 +281,21 @@ class TimelineClient:
                     "Strava rate limited this batch; saved progress"
                 ) from None
             raise ApiError(error.code) from None
-        except (URLError, TimeoutError):
+        except (
+            URLError,
+            TimeoutError,
+            IncompleteRead,
+            ConnectionError,
+            EOFError,
+            gzip.BadGzipFile,
+        ):
             raise RuntimeError("Strava network request failed") from None
 
 
 def has_timeline_data(item):
-    return any(item.get(key) for key in ("bins", "elevation_bins", "heartrate_bins"))
+    return any(
+        item.get(key) for key in ("bins", "elevation_bins", "heartrate_bins", "splits")
+    )
 
 
 def record_summary(item, activity, stamp):
@@ -276,13 +303,20 @@ def record_summary(item, activity, stamp):
     return {
         "state": "ready" if ready else "unavailable",
         "complete": fully_checked(item, activity),
+        **(
+            {"splits_version": item["splits_version"]}
+            if "splits_version" in item
+            else {}
+        ),
         "schema": CONTENT_SCHEMA,
         "updated_at": stamp,
         "elevation_status": (
             (
                 "ready"
                 if item.get("elevation_bins")
-                else "unavailable" if item.get("elevation_checked_at") else "pending"
+                else "unavailable"
+                if item.get("elevation_checked_at")
+                else "pending"
             )
             if needs_elevation(activity)
             else "not_required"
@@ -314,6 +348,16 @@ def migrate_previews(activities, store, manifest, legacy=LEGACY_OUTPUT):
     return migrated
 
 
+def current(status, activity):
+    return (
+        status.get("complete")
+        and status.get("schema") == CONTENT_SCHEMA
+        and (
+            not needs_splits(activity) or status.get("splits_version") == SPLITS_VERSION
+        )
+    )
+
+
 def candidates_for(activities, manifest, store, now=None):
     now = now or now_utc()
     candidates = []
@@ -323,13 +367,17 @@ def candidates_for(activities, manifest, store, now=None):
         activity_id = int(activity["run_id"])
         status = manifest["activities"].get(str(activity_id), {})
         exists = (store / f"{activity_id}.json").exists()
-        if status.get("complete") and status.get("schema") == CONTENT_SCHEMA and exists:
+        if current(status, activity) and exists:
             continue
         retry = status.get("retry_after")
         if retry and datetime.fromisoformat(retry) > now:
             continue
         candidates.append(activity)
-    return sorted(candidates, key=lambda a: a.get("start_date", ""), reverse=True)
+    return sorted(
+        candidates,
+        key=lambda a: (needs_splits(a), a.get("start_date", "")),
+        reverse=True,
+    )
 
 
 def fetch_timeline(activity, client, cached=None):
@@ -351,6 +399,10 @@ def fetch_timeline(activity, client, cached=None):
         )
         if heartrate_missing:
             keys.append("heartrate")
+        if needs_splits(activity) and cached.get("splits_version") != SPLITS_VERSION:
+            keys = list(
+                dict.fromkeys(keys + ["distance", "moving", "heartrate", "altitude"])
+            )
         if len(keys) == 1:
             return {**cached, "timeline_schema": CONTENT_SCHEMA}
         client.ensure_budget()
@@ -364,6 +416,9 @@ def fetch_timeline(activity, client, cached=None):
             streams = {}
         streams = normalize_streams(streams)
         item = dict(cached)
+        if "distance" in keys:
+            item["splits"] = race_splits(streams, item["elapsed_time"])
+            item["splits_version"] = SPLITS_VERSION
         item.setdefault("metric", "pace")
         stamp = now_utc().isoformat()
         item["timeline_schema"] = CONTENT_SCHEMA
@@ -410,7 +465,9 @@ def fetch_timeline(activity, client, cached=None):
         keys.append("watts")
     if group == "run":
         keys.append("heartrate")
-    if elevation:
+    if needs_splits(activity):
+        keys.append("distance")
+    if elevation or needs_splits(activity):
         keys.append("altitude")
     try:
         streams = client.get(
@@ -429,6 +486,9 @@ def fetch_timeline(activity, client, cached=None):
         )
     )
     item["timeline_checked_at"] = stamp
+    if needs_splits(activity):
+        item["splits"] = race_splits(streams, item["elapsed_time"])
+        item["splits_version"] = SPLITS_VERSION
     if group == "run":
         item.update(
             heartrate_bins=heartrate_bins(streams, detail["elapsed_time"]),
@@ -487,7 +547,7 @@ def _backfill_timelines(
         for activity in eligible:
             key = str(int(activity["run_id"]))
             status = manifest["activities"].get(key, {})
-            if not status.get("complete") or status.get("schema") != CONTENT_SCHEMA:
+            if not current(status, activity):
                 item = read_json(store / f"{key}.json", {})
                 if fully_checked(item, activity):
                     # Unaffected files remain valid; update only the index so a
@@ -497,9 +557,7 @@ def _backfill_timelines(
                     )
     queue = candidates_for(activities, manifest, store)
     completed_before = sum(
-        bool(manifest["activities"].get(str(a["run_id"]), {}).get("complete"))
-        and manifest["activities"].get(str(a["run_id"]), {}).get("schema")
-        == CONTENT_SCHEMA
+        bool(current(manifest["activities"].get(str(a["run_id"]), {}), a))
         and (store / f"{int(a['run_id'])}.json").exists()
         for a in eligible
     )
@@ -587,9 +645,7 @@ def _backfill_timelines(
         if delay:
             time.sleep(delay)
     completed = sum(
-        bool(manifest["activities"].get(str(a["run_id"]), {}).get("complete"))
-        and manifest["activities"].get(str(a["run_id"]), {}).get("schema")
-        == CONTENT_SCHEMA
+        bool(current(manifest["activities"].get(str(a["run_id"]), {}), a))
         and (store / f"{int(a['run_id'])}.json").exists()
         for a in eligible
     )

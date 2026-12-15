@@ -99,6 +99,30 @@ class TimelineSyncTest(unittest.TestCase):
             **kwargs,
         )
 
+    def test_new_race_flag_upgrades_cached_run_once_and_preserves_timeline(self):
+        run = activity(1)
+        self.run_batch([run], FakeClient())
+        file = self.store / "1.json"
+        bins = json.loads(file.read_text())["bins"]
+        run["is_race"] = True
+        client = FakeClient(
+            {
+                "streams": {
+                    "time": {"data": [0, 10, 20]},
+                    "distance": {"data": [0, 500, 1000]},
+                    "altitude": {"data": [10, 12, 8]},
+                }
+            }
+        )
+        self.run_batch([activity(2), run], client, limit=1)
+        self.assertEqual(client.requests, 1)
+        self.assertIn("distance", client.endpoints[0])
+        self.assertIn("altitude", client.endpoints[0])
+        updated = json.loads(file.read_text())
+        self.assertEqual(updated["bins"], bins)
+        self.assertEqual(updated["splits"][0]["up"], 2)
+        self.assertEqual(self.run_batch([run], FakeClient())["requests"], 0)
+
     def test_resume_is_bounded_and_newest_first_and_fetches_new_activities(self):
         activities = [activity(1), activity(2)]
         first = FakeClient()
