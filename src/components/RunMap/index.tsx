@@ -50,6 +50,8 @@ import LightsControl from '@/components/RunMap/LightsControl';
 import MapDimensionControl from '@/components/RunMap/MapDimensionControl';
 import MapStyleControl from '@/components/RunMap/MapStyleControl';
 import FlightControl from '@/components/RunMap/FlightControl';
+import { SubwayOverlay } from './Subway';
+import LayerControl from './LayerControl';
 import UserLocationControl from '@/components/RunMap/UserLocationControl';
 import { useMapTheme, useThemeChangeCounter } from '@/hooks/useTheme';
 
@@ -191,6 +193,8 @@ const RunMap = ({
   const mapRef = useRef<MapRef>(null);
   const [lights, setLights] = useState(PRIVACY_MODE ? false : LIGHTS_ON);
   const [hideFlights, setHideFlights] = useState(true);
+  const [showTracks, setShowTracks] = useState(true);
+  const [showSubway, setShowSubway] = useState(false);
   const visibleGeoData = useMemo(
     () =>
       hideFlights
@@ -399,7 +403,9 @@ const RunMap = ({
     syncBackgroundLayerDefaults(map);
     styleJson.layers.forEach((it: { id: string; type?: string }) => {
       const keepLayerVisibleWhenLightsOff =
-        keepWhenLightsOff.includes(it.id) || it.type === 'background';
+        it.id.startsWith('subway-') ||
+        keepWhenLightsOff.includes(it.id) ||
+        it.type === 'background';
 
       if (it.type === 'background') {
         const backgroundColor = lights
@@ -460,6 +466,7 @@ const RunMap = ({
             const labelLayerNames = layers
               .filter(
                 (layer: any) =>
+                  !layer.id.startsWith('subway-') &&
                   (layer.type === 'symbol' || layer.type === 'composite') &&
                   layer.layout.text_field !== null
               )
@@ -509,6 +516,8 @@ const RunMap = ({
   }, [isBigMap, IS_CHINESE, mapGeoData, isLoadingMapData]);
 
   const combinedGeoData = useMemo(() => {
+    if (!showTracks)
+      return { type: 'FeatureCollection' as const, features: [] };
     if (isBigMap && IS_CHINESE && mapGeoData) {
       // Show boundary and line together, combine geoData(only when not combine yet)
       if (geoData.features.length === initGeoDataLength) {
@@ -519,7 +528,14 @@ const RunMap = ({
       }
     }
     return visibleGeoData;
-  }, [geoData, visibleGeoData, initGeoDataLength, isBigMap, mapGeoData]);
+  }, [
+    showTracks,
+    geoData,
+    visibleGeoData,
+    initGeoDataLength,
+    isBigMap,
+    mapGeoData,
+  ]);
 
   // Memoize expensive calculations
   const {
@@ -560,7 +576,8 @@ const RunMap = ({
     };
   }, [geoData]);
 
-  const isSingleRouteVisible = isSingleRun && !(hideFlights && isSingleFlight);
+  const isSingleRouteVisible =
+    showTracks && isSingleRun && !(hideFlights && isSingleFlight);
 
   const dash = useMemo(() => {
     return USE_DASH_LINE && !isSingleRun && !isBigMap ? [2, 2] : [2, 0];
@@ -923,6 +940,7 @@ const RunMap = ({
           />
         </Marker>
       )}
+      {showSubway && <SubwayOverlay zoom={localViewState.zoom ?? 0} />}
       <span className={styles.runTitle}>{title}</span>
       <FullscreenControl style={fullscreenButton} />
       <UserLocationControl key={locationControlKey} />
@@ -934,6 +952,13 @@ const RunMap = ({
           hideFlights={hideFlights}
           setHideFlights={setHideFlights}
         />
+        {!PRIVACY_MODE && (
+          <LayerControl
+            layer="subway"
+            enabled={showSubway}
+            onToggle={() => setShowSubway((value) => !value)}
+          />
+        )}
         {!PRIVACY_MODE && lights && (
           <MapStyleControl
             mapStyleVariant={mapStyleVariant}
@@ -946,6 +971,11 @@ const RunMap = ({
             setIs3dMapEnabled={setIs3dMapEnabled}
           />
         )}
+        <LayerControl
+          layer="tracks"
+          enabled={showTracks}
+          onToggle={() => setShowTracks((value) => !value)}
+        />
       </div>
       <NavigationControl
         showCompass={false}

@@ -145,6 +145,7 @@
 }
 
 .lights,
+.layerCtrl,
 .flightCtrl,
 .mapStyleCtrl,
 .mapDimensionCtrl {
@@ -192,6 +193,23 @@
 
 .flightButton {
   color: #000;
+}
+
+.layerCtrl {
+  flex: none;
+}
+
+.layerCtrl button {
+  color: #172033;
+}
+
+.layerCtrl:has([aria-pressed='true']) {
+  opacity: 1;
+}
+
+.layerCtrl button[aria-pressed='true'] {
+  color: #00685f;
+  background-color: #ccfbf1;
 }
 
 .flightButton[aria-pressed='true'] {
