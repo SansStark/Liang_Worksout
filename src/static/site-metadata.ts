@@ -1,3 +1,5 @@
+import avatar from './avatar.jpg';
+
 interface ISiteMetadataResult {
   siteTitle: string;
   siteUrl: string;
@@ -18,7 +20,7 @@ const getBasePath = () => {
 const data: ISiteMetadataResult = {
   siteTitle: 'Liang page',
   siteUrl: import.meta.env.BASE_URL,
-  logo: 'https://github.com/SansStark.png',
+  logo: avatar,
   description: 'Liang 的运动记录：跑步、骑行与户外探索',
   keywords: 'workouts, running, cycling, riding, roadtrip, hiking, swimming',
   navLinks: [
