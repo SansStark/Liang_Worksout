@@ -10,7 +10,9 @@ import {
 export interface TimelineRoutePosition {
   activityId: number;
   time: number;
-  coordinate: [number, number];
+  coordinate?: [number, number];
+  lines?: [number, number][][];
+  label?: string;
 }
 const PositionContext = createContext<TimelineRoutePosition | null>(null);
 const UpdateContext = createContext<

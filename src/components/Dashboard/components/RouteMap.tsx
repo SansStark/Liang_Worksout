@@ -39,6 +39,7 @@ export function RouteMap({
   useEffect(() => setViewState(bounds), [bounds]);
   return (
     <section
+      id="race-route"
       aria-label={locale === 'zh' ? '路线地图' : 'Route map'}
       className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-card)]"
     >
@@ -46,6 +47,20 @@ export function RouteMap({
         <h2 className="text-lg font-bold">
           {locale === 'zh' ? '路线地图' : 'Route map'}
         </h2>
+        {cursorPosition?.label &&
+          cursorPosition.activityId === selectedActivity?.run_id && (
+            <button
+              type="button"
+              className="text-xs font-semibold text-[var(--color-accent)]"
+              onClick={() =>
+                document
+                  .getElementById('race-splits')
+                  ?.scrollIntoView({ block: 'start' })
+              }
+            >
+              ↩ {cursorPosition.label} km
+            </button>
+          )}
         {selectedActivity ? (
           <button
             type="button"

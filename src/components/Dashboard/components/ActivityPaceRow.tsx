@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useActivityTimeline } from '../hooks/useActivityTimeline';
 import { useLocale } from '../hooks/useLocale';
 import { PaceTimeline } from './PaceTimeline';
+import { RaceSplits } from './RaceSplits';
+import { isRunning } from '../utils/activityTypes';
 import { ElevationTimeline } from './ElevationTimeline';
 import {
   canShowElevation,
@@ -30,9 +32,13 @@ export function ActivityPaceRow({
   const updateCursor = (time: number) => {
     setCursor(time);
     const coordinate = routePositionAtTime(run?.route_points || [], time);
-    updatePosition(
-      coordinate ? { activityId: activity.run_id, time, coordinate } : null
-    );
+    updatePosition((previous) => {
+      if (previous?.activityId === activity.run_id && previous.lines?.length)
+        return { ...previous, time, coordinate: coordinate ?? undefined };
+      return coordinate
+        ? { activityId: activity.run_id, time, coordinate }
+        : null;
+    });
   };
   const showElevation =
     canShowElevation(activity.type, activity.elevation_gain) &&
@@ -60,7 +66,8 @@ export function ActivityPaceRow({
     heartRateRun && cursor != null
       ? binAtTime(heartRateRun.bins, cursor)
       : undefined;
-  if (!run || (!run.bins.length && !showElevation && !heartRateRun))
+  const race = activity.is_race && isRunning(activity.type);
+  if (!run || (!run.bins.length && !showElevation && !heartRateRun && !race))
     return null;
   return (
     <tr
@@ -134,6 +141,13 @@ export function ActivityPaceRow({
               onCursorChange={updateCursor}
               showReadout={!run.bins.length && !heartRateRun}
               showAxis={!run.bins.length && !heartRateRun}
+            />
+          )}
+          {race && (
+            <RaceSplits
+              run={run}
+              trail={/trail/i.test(activity.type)}
+              onSelect={setCursor}
             />
           )}
         </div>

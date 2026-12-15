@@ -52,6 +52,7 @@ export function climbSpans(
 }
 
 export interface PaceRun {
+  splits?: import('./raceSplits').RaceSplit[];
   id: number;
   name: string;
   start_date_local: string;

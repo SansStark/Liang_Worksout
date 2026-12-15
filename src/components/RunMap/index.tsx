@@ -65,7 +65,11 @@ interface IRunMapProps {
   animationTrigger?: number; // Optional trigger to force animation replay
   height?: React.CSSProperties['height'];
   showYearSelector?: boolean;
-  timelinePosition?: { coordinate: Coordinate; time: number } | null;
+  timelinePosition?: {
+    coordinate?: Coordinate;
+    time: number;
+    lines?: Coordinate[][];
+  } | null;
 }
 
 const LIGHTS_OFF_DARK_BACKGROUND_COLOR = '#2a2a2a';
@@ -916,7 +920,36 @@ const RunMap = ({
           endLon={endLon}
         />
       )}
-      {timelinePosition && isSingleRouteVisible && (
+      {timelinePosition?.lines?.length && isSingleRouteVisible ? (
+        <Source
+          id="race-split"
+          type="geojson"
+          data={{
+            type: 'Feature',
+            properties: {},
+            geometry: {
+              type: 'MultiLineString',
+              coordinates: timelinePosition.lines.map((line) =>
+                line.map((point) => coordinateForMap(point))
+              ),
+            },
+          }}
+        >
+          <Layer
+            id="race-split-outline"
+            type="line"
+            paint={{ 'line-color': '#fff', 'line-width': 9 }}
+            layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+          />
+          <Layer
+            id="race-split-line"
+            type="line"
+            paint={{ 'line-color': '#e11d48', 'line-width': 5 }}
+            layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+          />
+        </Source>
+      ) : null}
+      {timelinePosition?.coordinate && isSingleRouteVisible && (
         <Marker
           longitude={coordinateForMap(timelinePosition.coordinate)[0]}
           latitude={coordinateForMap(timelinePosition.coordinate)[1]}

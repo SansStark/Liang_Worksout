@@ -59,6 +59,46 @@
   left: 0;
   width: min(100%, calc(100cqw - 12px));
 }
+.race-grid {
+  padding-right: 12px;
+  --split-columns: 6.8em minmax(8em, 1fr) 6em 5em 6em 6em;
+}
+.race-grid.race-trail {
+  --split-columns: 6.8em minmax(8em, 1fr) 6em 5em 5em 6em 6em;
+}
+.race-grid > .grid {
+  grid-template-columns: var(--split-columns);
+}
+.race-times {
+  display: contents;
+}
+.race-times > span > span {
+  display: none;
+}
+@container (max-width: 620px) {
+  .race-grid {
+    padding-right: 4px;
+  }
+  .race-grid > .grid {
+    grid-template-columns: 26% 32% 23% 19%;
+    overflow-wrap: anywhere;
+  }
+  .race-grid > div > span:nth-child(n + 5) {
+    display: none;
+  }
+  .race-times {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    gap: 4px;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+  .race-times > span > span {
+    display: inline;
+  }
+}
 .running-dashboard .heatmap-scroll-hint,
 .running-dashboard .table-scroll-hint {
   display: none;

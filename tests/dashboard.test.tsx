@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import {
+  groupSplits,
+  splitLines,
+} from '../src/components/Dashboard/utils/raceSplits';
+import { RaceSplits } from '../src/components/Dashboard/components/RaceSplits';
 import test from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Activity } from '../src/utils/utils';
@@ -18,6 +23,7 @@ import {
 } from '../src/components/Dashboard/components/ContributionHeatmap';
 import { SummaryPage } from '../src/components/Dashboard/components/SummaryPage';
 import { ActivityLog } from '../src/components/Dashboard/components/ActivityLog';
+
 import { ProfileCard } from '../src/components/Dashboard/components/ProfileCard';
 import { ChinaMap } from '../src/components/Dashboard/components/ChinaMap';
 import { activityProvince } from '../src/components/Dashboard/hooks/useActivities';
@@ -841,5 +847,68 @@ test('activity sorting keeps missing temperatures last, accepts zero and places 
   assert.deepEqual(
     dated.map((a) => a.run_id),
     [4, 5]
+  );
+});
+
+test('race splits weight heart rate by time, retain the tail and separate moving pace', () => {
+  const splits = Array.from({ length: 6 }, (_, i) => ({
+    end: i === 5 ? 5250 : (i + 1) * 1000,
+    time: i === 5 ? 1580 : (i + 1) * 300,
+    moving: i === 5 ? 60 : 280,
+    heart: i ? 160 : 100,
+    heart_seconds: i ? 100 : 200,
+    up: 3,
+    down: 2,
+  }));
+  const [full, tail] = groupSplits(splits, 5, false);
+  assert.equal(full.heart, 140);
+  assert.equal(full.up, 15);
+  assert.equal(full.pace, 300);
+  assert.equal(tail.pace, 320);
+  assert.equal(tail.full, false);
+  assert.equal(groupSplits(splits, 5, true)[1].pace, 240);
+  const html = renderToStaticMarkup(
+    <RaceSplits
+      run={{
+        id: 1,
+        name: 'race',
+        start_date_local: '',
+        distance: 5250,
+        moving_time: 1460,
+        elapsed_time: 1580,
+        bins: [],
+        splits,
+      }}
+      trail
+      onSelect={() => {}}
+    />
+  );
+  assert.match(html, /下降 m/);
+  assert.match(html, /5–5.25/);
+  assert.match(html, /26:20/);
+});
+
+test('split highlight clips endpoints without connecting a GPS gap', () => {
+  assert.deepEqual(
+    splitLines(
+      [
+        [0, 0, 0],
+        [10, 10, 10],
+        [60, 11, 11],
+        [70, 21, 21],
+      ],
+      5,
+      65
+    ),
+    [
+      [
+        [5, 5],
+        [10, 10],
+      ],
+      [
+        [11, 11],
+        [16, 16],
+      ],
+    ]
   );
 });

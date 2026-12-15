@@ -7,6 +7,7 @@ const result = await build({
   platform: 'node',
   format: 'esm',
   jsx: 'automatic',
+  loader: { '.jpg': 'dataurl' },
   write: false,
   external: ['react', 'react-dom/server', 'recharts'],
   banner: {
