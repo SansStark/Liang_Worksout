@@ -65793,5 +65793,21 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 6
+},
+{
+"run_id": 21366819077,
+"name": "重量训练（下午）",
+"distance": 0.0,
+"moving_time": "1:09:42",
+"type": "Workout",
+"start_date": "2026-12-16 09:57:29+00:00",
+"start_date_local": "2026-12-16 17:57:29",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 92.1,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 7
 }
 ]
