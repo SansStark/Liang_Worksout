@@ -73,11 +73,7 @@ def sport_group(activity):
     return (
         "run"
         if kind in RUNS
-        else "ride"
-        if kind in RIDES
-        else "hike"
-        if kind in {"hike", "hiking"}
-        else None
+        else "ride" if kind in RIDES else "hike" if kind in {"hike", "hiking"} else None
     )
 
 
@@ -314,9 +310,7 @@ def record_summary(item, activity, stamp):
             (
                 "ready"
                 if item.get("elevation_bins")
-                else "unavailable"
-                if item.get("elevation_checked_at")
-                else "pending"
+                else "unavailable" if item.get("elevation_checked_at") else "pending"
             )
             if needs_elevation(activity)
             else "not_required"
