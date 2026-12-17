@@ -79,7 +79,8 @@ TYPE_DICT = {
     "HIIT": "Workout",
     "Pilates": "Workout",
     "Yoga": "Workout",
-    "Badminton": "Workout",
+    "Badminton": "Badminton",
+    "TableTennis": "TableTennis",
 }
 
 MAPPING_TYPE = [
@@ -97,6 +98,8 @@ MAPPING_TYPE = [
     "Snowboard",
     "Ski",
     "Workout",
+    "Badminton",
+    "TableTennis",
 ]
 
 STRAVA_GARMIN_TYPE_DICT = {

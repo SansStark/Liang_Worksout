@@ -60,7 +60,13 @@ export function summaryChart(
   period: SummaryPeriod,
   key: string
 ) {
-  const buckets = new Map<string, number>();
+  const emptyBucket = () => ({
+    meters: 0,
+    count: 0,
+    elevation: 0,
+    hasElevation: false,
+  });
+  const buckets = new Map<string, ReturnType<typeof emptyBucket>>();
   const bucketFor = (a: Activity) => {
     const date = a.start_date_local.slice(0, 10);
     if (period === 'life') return date.slice(0, 4);
@@ -78,12 +84,27 @@ export function summaryChart(
     ).getUTCDate();
   if (period === 'week') length = 7;
   for (let i = 1; i <= length; i++)
-    buckets.set(period === 'week' ? String(i) : String(i).padStart(2, '0'), 0);
+    buckets.set(
+      period === 'week' ? String(i) : String(i).padStart(2, '0'),
+      emptyBucket()
+    );
   for (const activity of activities) {
     const bucket = bucketFor(activity);
-    buckets.set(bucket, (buckets.get(bucket) ?? 0) + activity.distance / 1000);
+    const totals = buckets.get(bucket) ?? emptyBucket();
+    totals.meters += activity.distance;
+    totals.count++;
+    if (activity.elevation_gain != null) {
+      totals.elevation += activity.elevation_gain;
+      totals.hasElevation = true;
+    }
+    buckets.set(bucket, totals);
   }
   return [...buckets.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([label, km]) => ({ label, km: Number(km.toFixed(2)) }));
+    .map(([label, { meters, count, elevation, hasElevation }]) => ({
+      label,
+      km: Number((meters / 1000).toFixed(2)),
+      count,
+      elevation: hasElevation ? elevation : null,
+    }));
 }

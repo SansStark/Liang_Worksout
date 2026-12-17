@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import arrow
+import stravalib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "run_page"))
 
@@ -53,6 +54,65 @@ class RecentSyncTest(unittest.TestCase):
             Activity(run_id=run_id, start_date=date, source=source)
         )
         self.generator.session.commit()
+
+    def workout(self, sport, name="Evening Workout", run_id=1):
+        return stravalib.model.Activity.deserialize(
+            dict(
+                id=run_id,
+                type="Workout",
+                sport_type=sport,
+                name=name,
+                start_date="2026-10-27T20:00:00Z",
+                start_date_local="2026-10-27T20:00:00Z",
+                distance=0,
+                moving_time=1200,
+                elapsed_time=1500,
+                average_speed=0,
+                total_elevation_gain=0,
+            )
+        )
+
+    def test_recent_detail_renames_existing_workout_without_duplication(self):
+        self.generator.client.get_activities = lambda **kw: [
+            self.workout("WeightTraining")
+        ]
+        self.generator.sync(False, recent_days=90)
+        self.generator.client.get_activity = lambda key: SimpleNamespace(name="练背日")
+        self.generator.sync(False, recent_days=90, verify_recent_titles=True)
+        [row] = self.generator.loadForMapping()
+        self.assertEqual(
+            (row["run_id"], row["name"], row["type"]), (1, "练背日", "Workout")
+        )
+
+    def test_title_check_failure_keeps_list_rename_and_empty_name_cannot_erase_it(self):
+        def unavailable(key):
+            raise RuntimeError("rate limit")
+
+        self.generator.client.get_activity = unavailable
+        for title in ("Old", "New", " "):
+            self.generator.client.get_activities = lambda **kw: [
+                self.workout("WeightTraining", title)
+            ]
+            self.generator.sync(False, recent_days=90, verify_recent_titles=True)
+        self.assertEqual(self.generator.session.get(Activity, 1).name, "New")
+
+    def test_legacy_workout_preserves_ball_sports_and_limits_detail_calls(self):
+        calls = []
+        self.generator.client.get_activity = lambda key: calls.append(
+            key
+        ) or SimpleNamespace(name="")
+        self.generator.client.get_activities = lambda **kw: [
+            self.workout(sport, run_id=i)
+            for i, sport in enumerate(
+                ["Badminton", "TableTennis", "Yoga", "WeightTraining"], 1
+            )
+        ]
+        self.generator.sync(False, recent_days=90, verify_recent_titles=True)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(
+            [self.generator.session.get(Activity, i).type for i in range(1, 5)],
+            ["Badminton", "TableTennis", "Workout", "Workout"],
+        )
 
     def test_first_sync_uses_recent_window(self):
         self.generator.sync(False, recent_days=90)

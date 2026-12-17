@@ -230,13 +230,9 @@ def update_or_create_activity(session, run_activity, reverse_geocode=True):
             created = True
         else:
             current_name = _normalize_activity_name(activity.name)
-            if current_name != incoming_name:
-                print(
-                    f"rename activity {run_activity.id}: "
-                    f"{current_name!r} -> {incoming_name!r}"
-                )
+            if incoming_name and current_name != incoming_name:
                 renamed = True
-            activity.name = incoming_name
+                activity.name = incoming_name
             activity.distance = _safe_float(run_activity.distance)
             activity.moving_time = run_activity.moving_time
             activity.elapsed_time = run_activity.elapsed_time

@@ -3,6 +3,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -28,19 +29,43 @@ const panel =
 const number = (value: number) =>
   value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
+const gainLabel = (meters: number | null) =>
+  meters == null ? '—' : `${number(Math.round(meters))} m`;
+
+function MountainIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="14"
+      viewBox="0 0 16 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    >
+      <path d="M1 12 6 2l3 6 2.5-4 3.5 8Z" />
+    </svg>
+  );
+}
+
 function SummaryCard({
   activities,
   period,
   label,
+  sport,
   zh,
   onSelectActivity,
 }: {
   activities: Activity[];
   period: SummaryPeriod;
   label: string;
+  sport: string;
   zh: boolean;
   onSelectActivity: (a: Activity) => void;
 }) {
+  const trailLife = period === 'life' && sport === 'Trail Run';
+  const showAnnualRuns = trailLife || (period === 'life' && sport === 'Run');
   const stats = summarize(activities);
   const runningOnly = activities.every((a) => isRunning(a.type));
   const speedLabel = (speed: number) =>
@@ -50,8 +75,21 @@ function SummaryCard({
         : formatSpeed(speed)
       : '—';
   const chart = summaryChart(activities, period, label);
+  const runCount = (count: number) =>
+    zh ? `${count} 次` : `${count} ${count === 1 ? 'run' : 'runs'}`;
+  const chartDescription = chart
+    .map((d) => {
+      const details = [`${d.label}: ${d.km} km`];
+      if (showAnnualRuns) details.push(runCount(d.count));
+      if (trailLife)
+        details.push(`${zh ? '爬升' : 'Gain'} ${gainLabel(d.elevation)}`);
+      return details.join(', ');
+    })
+    .join(', ');
   const metrics = [
-    [zh ? '活动次数' : 'Activities', String(stats.count)],
+    ...(!trailLife
+      ? [[zh ? '活动次数' : 'Activities', String(stats.count)]]
+      : []),
     [
       zh ? '运动时间' : 'Moving time',
       `${Math.floor(stats.seconds / 3600)}h ${Math.floor((stats.seconds % 3600) / 60)}m`,
@@ -74,21 +112,25 @@ function SummaryCard({
       zh ? '最远距离' : 'Longest activity',
       `${number(stats.maxDistance / 1000)} km`,
     ],
-    [
-      runningOnly
-        ? zh
-          ? '最快配速'
-          : 'Fastest pace'
-        : zh
-          ? '最快速度'
-          : 'Fastest speed',
-      speedLabel(stats.maxSpeed),
-    ],
-    [
-      zh ? '平均距离' : 'Average distance',
-      `${number(stats.distance / stats.count / 1000)} km`,
-    ],
-    [zh ? '累计爬升' : 'Elevation gain', `${number(stats.elevation)} m`],
+    ...(!trailLife
+      ? [
+          [
+            runningOnly
+              ? zh
+                ? '最快配速'
+                : 'Fastest pace'
+              : zh
+                ? '最快速度'
+                : 'Fastest speed',
+            speedLabel(stats.maxSpeed),
+          ],
+          [
+            zh ? '平均距离' : 'Average distance',
+            `${number(stats.distance / stats.count / 1000)} km`,
+          ],
+          [zh ? '累计爬升' : 'Elevation gain', `${number(stats.elevation)} m`],
+        ]
+      : []),
   ];
   const chartUnit =
     period === 'life'
@@ -111,23 +153,81 @@ function SummaryCard({
               ? '日'
               : 'Day';
   return (
-    <article className={panel}>
+    <article className={`min-w-0 ${panel}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 className="text-lg font-semibold">
-          {label === 'Life'
-            ? zh
-              ? '全部历程 · Life'
-              : 'All time · Life'
-            : label}
-        </h2>
-        <p className="text-2xl font-semibold tabular-nums text-[var(--color-accent)]">
-          {number(stats.distance / 1000)}{' '}
+        <div className={trailLife ? 'self-center' : undefined}>
+          {trailLife && (
+            <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-[var(--color-accent)]">
+              <MountainIcon />
+              {zh ? '越野跑' : 'Trail Run'}
+              <span className="text-[var(--color-muted)]">
+                {chart[0].label}
+                {chart.length > 1 && `–${chart[chart.length - 1].label}`}
+              </span>
+            </div>
+          )}
+          <h2 className="text-lg font-semibold">
+            {label === 'Life'
+              ? zh
+                ? '全部历程 · Life'
+                : 'All time · Life'
+              : label}
+          </h2>
+        </div>
+        {trailLife && (
+          <svg
+            aria-hidden="true"
+            className="hidden h-16 min-w-0 max-w-lg flex-1 self-center text-[var(--color-accent)] sm:block"
+            viewBox="0 0 480 64"
+            preserveAspectRatio="none"
+          >
+            <path
+              fill="currentColor"
+              opacity=".07"
+              d="M0 60 70 39 93 44 153 16 189 38 232 25 247 29 288 6 357 39 386 33 480 60Z"
+            />
+            <path
+              fill="currentColor"
+              opacity=".12"
+              d="M0 60 105 50 162 32 185 40 218 36 253 48 323 22 368 44 395 39 480 60Z"
+            />
+            <path
+              fill="none"
+              stroke="currentColor"
+              strokeOpacity=".5"
+              strokeWidth="1.5"
+              d="M0 60 105 50 162 32 185 40 218 36 253 48 323 22 368 44 395 39 480 60"
+            />
+          </svg>
+        )}
+        <div className="grid grid-cols-[auto_auto] items-baseline justify-items-end gap-x-1.5 text-2xl font-semibold tabular-nums text-[var(--color-accent)]">
+          <span>{number(stats.distance / 1000)}</span>
           <span className="text-sm font-normal text-[var(--color-muted)]">
             km
           </span>
-        </p>
+          {trailLife && (
+            <>
+              <span className="flex items-center gap-1.5">
+                <MountainIcon />
+                <span className="sr-only">
+                  {zh ? '累计爬升' : 'Elevation gain'}
+                </span>
+                {number(stats.elevation)}
+              </span>
+              <span className="text-sm font-normal text-[var(--color-muted)]">
+                m
+              </span>
+              <span>{stats.count}</span>
+              <span className="text-sm font-normal text-[var(--color-muted)]">
+                {zh ? '次' : stats.count === 1 ? 'run' : 'runs'}
+              </span>
+            </>
+          )}
+        </div>
       </div>
-      <dl className="my-5 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
+      <dl
+        className={`my-5 grid grid-cols-2 gap-x-4 gap-y-4 ${trailLife ? 'rounded-xl bg-[var(--color-bg)] p-4 sm:grid-cols-4' : 'sm:grid-cols-4'}`}
+      >
         {metrics.map(([name, value]) => (
           <div key={name}>
             <dt className="text-xs text-[var(--color-muted)]">{name}</dt>
@@ -135,15 +235,51 @@ function SummaryCard({
           </div>
         ))}
       </dl>
+      {trailLife && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold">
+            {zh ? '年度表现' : 'Year by year'}
+          </h3>
+          <div className="flex items-center gap-3 text-xs text-[var(--color-muted)]">
+            <span className="flex items-center gap-1.5">
+              <span className="h-3 w-2 rounded-sm bg-[var(--color-accent)]" />
+              {zh ? '里程' : 'Distance'} (km)
+            </span>
+            <span className="flex items-center gap-1">
+              <MountainIcon />
+              {zh ? '爬升' : 'Gain'} (m)
+            </span>
+          </div>
+        </div>
+      )}
       <div
         role="img"
-        aria-label={`${label}: ${chart.map((d) => `${d.label}: ${d.km} km`).join(', ')}`}
+        className={showAnnualRuns ? 'overflow-x-auto' : undefined}
+        aria-label={`${label}: ${chartDescription}`}
       >
-        <div className="h-40 w-full min-w-0">
+        <div
+          className={
+            trailLife
+              ? 'h-72 w-full'
+              : showAnnualRuns
+                ? 'h-56 w-full'
+                : 'h-40 w-full min-w-0'
+          }
+          style={
+            showAnnualRuns
+              ? { minWidth: 48 + chart.length * (trailLife ? 88 : 84) }
+              : undefined
+          }
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={chart}
-              margin={{ top: 8, right: 0, bottom: 0, left: -20 }}
+              margin={{
+                top: trailLife ? 46 : showAnnualRuns ? 26 : 8,
+                right: 0,
+                bottom: 0,
+                left: -20,
+              }}
             >
               <CartesianGrid
                 vertical={false}
@@ -152,7 +288,28 @@ function SummaryCard({
               />
               <XAxis
                 dataKey="label"
-                tick={{ fill: 'var(--color-muted)', fontSize: 11 }}
+                height={showAnnualRuns ? 46 : 30}
+                interval={showAnnualRuns ? 0 : 'preserveEnd'}
+                tick={
+                  showAnnualRuns
+                    ? ({ x, y, index }) => (
+                        <text
+                          x={x}
+                          y={y}
+                          textAnchor="middle"
+                          fontSize={12}
+                          fill="var(--color-text)"
+                        >
+                          <tspan x={x} dy={12}>
+                            {chart[index].label}
+                          </tspan>
+                          <tspan x={x} dy={18} fill="var(--color-muted)">
+                            {runCount(chart[index].count)}
+                          </tspan>
+                        </text>
+                      )
+                    : { fill: 'var(--color-muted)', fontSize: 11 }
+                }
                 axisLine={false}
                 tickLine={false}
                 minTickGap={12}
@@ -176,15 +333,83 @@ function SummaryCard({
                 name="km"
                 fill="var(--color-accent)"
                 radius={[3, 3, 0, 0]}
-                maxBarSize={32}
+                maxBarSize={trailLife ? 68 : 32}
                 isAnimationActive={false}
-              />
+              >
+                {trailLife && (
+                  <LabelList
+                    dataKey="km"
+                    content={({ x, y, width, height, index, value }) => (
+                      <g
+                        transform={`translate(${Number(x) + Number(width) / 2},${Number(y) - 10})`}
+                        textAnchor="middle"
+                        className="tabular-nums"
+                        pointerEvents="none"
+                      >
+                        <rect
+                          x={-37}
+                          y={-15}
+                          width={74}
+                          height={20}
+                          rx={4}
+                          fill="var(--color-card)"
+                        />
+                        <text
+                          fontSize={15}
+                          fontWeight={600}
+                          fill="var(--color-text)"
+                        >
+                          {value}
+                        </text>
+                        <g
+                          color="var(--color-on-accent)"
+                          transform={`translate(0,${Number(height) >= 40 ? 10 + Number(height) / 2 : -36})`}
+                        >
+                          {Number(height) < 40 && (
+                            <rect
+                              x={-33}
+                              y={-19}
+                              width={66}
+                              height={38}
+                              rx={4}
+                              fill="var(--color-accent)"
+                            />
+                          )}
+                          <g transform="translate(-8,-16)">
+                            <MountainIcon />
+                          </g>
+                          <text
+                            y={14}
+                            fontSize={12}
+                            fontWeight={600}
+                            fill="currentColor"
+                          >
+                            {gainLabel(chart[Number(index)]?.elevation ?? null)}
+                          </text>
+                        </g>
+                      </g>
+                    )}
+                  />
+                )}
+                {showAnnualRuns && !trailLife && (
+                  <LabelList
+                    dataKey="km"
+                    position="top"
+                    offset={6}
+                    fill="var(--color-text)"
+                    fontSize={12}
+                    fontWeight={500}
+                  />
+                )}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <p className="mt-1 text-right text-xs text-[var(--color-muted)]">
-          {chartUnit} · km
-        </p>
+        {!trailLife && (
+          <p className="mt-1 text-right text-xs text-[var(--color-muted)]">
+            {chartUnit} · km
+          </p>
+        )}
       </div>
       {period === 'day' && (
         <div className="mt-4 space-y-2 border-t border-[var(--color-border)] pt-4">
@@ -350,6 +575,7 @@ export function SummaryPage({
             <SummaryCard
               key={key}
               label={key}
+              sport={sport}
               activities={items}
               period={period}
               zh={zh}

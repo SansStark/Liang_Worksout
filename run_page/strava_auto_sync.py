@@ -171,7 +171,11 @@ def run_auto_sync(
         try:
             if sync_recent:
                 recent = generator.sync(
-                    False, recent_days=90, enhance_routes=False, geocode=geocode
+                    False,
+                    recent_days=90,
+                    enhance_routes=False,
+                    geocode=geocode,
+                    verify_recent_titles=True,
                 )
                 export_activities(generator)
                 print(f"Recent activities checked: {recent}", flush=True)

@@ -28,7 +28,8 @@ function sortValue(a: Activity, key: ActivitySortKey): string | number | null {
     case 'distance':
       return a.distance;
     case 'elevation':
-      return isActivityDisplayOnly(a.type) || a.type === 'Workout'
+      return isActivityDisplayOnly(a.type) ||
+        ['Workout', 'Ball Sports'].includes(a.type)
         ? null
         : (a.elevation_gain ?? 0);
     case 'duration':

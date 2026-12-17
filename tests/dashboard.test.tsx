@@ -5,6 +5,7 @@ import {
 } from '../src/components/Dashboard/utils/raceSplits';
 import { RaceSplits } from '../src/components/Dashboard/components/RaceSplits';
 import test from 'node:test';
+import { displaySport } from '../src/utils/displaySport';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Activity } from '../src/utils/utils';
 import {
@@ -15,6 +16,7 @@ import { PersonalBest } from '../src/components/Dashboard/components/PersonalBes
 import {
   isRunning,
   orderActivityTypes,
+  matchesActivityFilter,
 } from '../src/components/Dashboard/utils/activityTypes';
 import { StatsCards } from '../src/components/Dashboard/components/StatsCards';
 import {
@@ -670,6 +672,47 @@ test('transport filters show only matching dates, distance, totals and labels', 
   });
 });
 
+test('ball sports are separate from fitness even in legacy exports', () => {
+  for (const title of [
+    'Evening Badminton',
+    '夜间乒乓球',
+    '晚间羽毛球',
+    'Table Tennis',
+    'Ping-Pong',
+  ]) {
+    assert.equal(displaySport('Workout', title), 'Ball Sports');
+  }
+  assert.equal(displaySport('Workout', '重量训练'), 'Workout');
+  assert.equal(displaySport('Workout', 'Evening Tennis'), 'Workout');
+  assert.equal(displaySport('Run', '途经羽毛球馆'), 'Run');
+  for (const type of ['Badminton', 'TableTennis']) {
+    const ball = activity({
+      type: displaySport(type, '周末比赛'),
+      distance: 0,
+      moving_time: '00:30:00',
+      start_date_local: '2026-01-02 08:00:00',
+    });
+    assert.ok(matchesActivityFilter(ball, 'Ball Sports'));
+    assert.ok(!matchesActivityFilter(ball, 'Workout'));
+    const day = buildYearGrid(2026, [ball], false, true)
+      .grid.flat()
+      .find((d) => d.activities.length);
+    assert.equal(day?.domType, 'Ball Sports');
+    assert.equal(day?.typeRatio, 1);
+    const render = (items: Activity[]) =>
+      renderToStaticMarkup(
+        <ActivityLog
+          activities={items}
+          years={[2026]}
+          year={null}
+          setYear={() => {}}
+        />
+      );
+    assert.match(render([ball]), /球类运动/);
+    assert.doesNotMatch(render([]), /球类运动/);
+  }
+});
+
 test('activity type labels prioritize run, ride, hike and workout', () => {
   assert.deepEqual(
     orderActivityTypes([
@@ -683,6 +726,61 @@ test('activity type labels prioritize run, ride, hike and workout', () => {
       'Run',
     ]),
     ['Run', 'Ride', 'Hike', 'Workout', 'Flight', 'Train', 'RoadTrip']
+  );
+});
+
+test('Run Life counts each run by local year and rounds only the annual total', () => {
+  const runs = [
+    activity({
+      type: 'Run',
+      start_date_local: '2025-12-31 23:55:00',
+      distance: 1004,
+      elevation_gain: 0,
+    }),
+    activity({
+      type: 'Run',
+      start_date_local: '2026-01-01 00:05:00',
+      distance: 0,
+      elevation_gain: 0,
+    }),
+    activity({
+      type: 'Run',
+      start_date_local: '2025-12-31 08:00:00',
+      distance: 2004,
+      elevation_gain: 0,
+    }),
+    activity({
+      type: 'Trail Run',
+      start_date_local: '2025-12-31 09:00:00',
+      distance: 5000,
+    }),
+  ].filter((a) => matchesActivityFilter(a, 'Run'));
+  assert.deepEqual(summaryChart(runs, 'life', 'Life'), [
+    { label: '2025', km: 3.01, count: 2, elevation: 0 },
+    { label: '2026', km: 0, count: 1, elevation: 0 },
+  ]);
+  assert.deepEqual(summaryChart([], 'life', 'Life'), []);
+});
+
+test('Trail Run Life sums elevation before rounding and keeps missing years distinct from zero', () => {
+  const trail = (year: number, gain?: number) =>
+    activity({
+      type: 'Trail Run',
+      start_date_local: `${year}-01-01 09:00:00`,
+      elevation_gain: gain,
+    });
+  const years = summaryChart(
+    [trail(2024, 20.4), trail(2024, 50.4), trail(2025), trail(2026, 0)],
+    'life',
+    'Life'
+  );
+  assert.deepEqual(
+    years.map((d) => [d.label, d.count, d.elevation]),
+    [
+      ['2024', 2, 70.8],
+      ['2025', 1, null],
+      ['2026', 1, 0],
+    ]
   );
 });
 

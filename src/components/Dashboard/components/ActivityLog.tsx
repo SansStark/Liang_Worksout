@@ -40,6 +40,7 @@ function typeIcon(type: string): string {
     Ride: '🚴',
     Hike: '🥾',
     Workout: '🏋',
+    'Ball Sports': '🏸',
     Flight: '✈',
     RoadTrip: '🚗',
     Train: '🚆',
@@ -295,7 +296,10 @@ export function ActivityLog({
                   </td>
                   <td className="py-3">
                     <span className="text-[var(--color-muted)]">
-                      {typeIcon(a.type)} {a.type}
+                      {typeIcon(a.type)}{' '}
+                      {locale === 'zh' && a.type === 'Ball Sports'
+                        ? '球类运动'
+                        : a.type}
                     </span>
                   </td>
                   <td className="py-3">{a.name || t('run')}</td>
@@ -307,7 +311,8 @@ export function ActivityLog({
                   </td>
                   {SHOW_ELEVATION_GAIN && (
                     <td className="py-3 font-mono text-[var(--color-muted)]">
-                      {isActivityDisplayOnly(a.type) || a.type === 'Workout' ? (
+                      {isActivityDisplayOnly(a.type) ||
+                      ['Workout', 'Ball Sports'].includes(a.type) ? (
                         '--'
                       ) : (
                         <>

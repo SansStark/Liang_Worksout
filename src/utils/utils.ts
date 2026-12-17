@@ -448,6 +448,8 @@ const titleForType = (type: string): string => {
       return RUN_TITLES.SNOWBOARD_TITLE;
     case 'Ski':
       return RUN_TITLES.SKI_TITLE;
+    case 'Ball Sports':
+      return RUN_TITLES.BALL_SPORTS_TITLE;
     case 'Workout':
       return RUN_TITLES.WORKOUT_TITLE;
     default:
@@ -488,6 +490,8 @@ const colorForRun = (run: Activity): string => {
       return colorFromType('Flight');
     case 'Train':
       return colorFromType('Train');
+    case 'Ball Sports':
+      return '#0d9488';
     case 'Workout':
       return colorFromType('Workout');
     default:
@@ -572,6 +576,8 @@ const colorFromType = (workoutType: string): string => {
     case 'Snowboard':
     case 'Ski':
       return getRuntimeSingleColor(SNOWBOARD_COLOR);
+    case 'Ball Sports':
+      return '#0d9488';
     case 'Workout':
       return getRuntimeSingleColor(WORKOUT_COLOR);
     default:

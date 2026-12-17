@@ -119,6 +119,7 @@ class Generator:
         limit=None,
         enhance_routes=True,
         geocode=True,
+        verify_recent_titles=False,
     ):
         """
         Sync activities means sync from strava
@@ -175,16 +176,34 @@ class Generator:
             filters["limit"] = limit
         processed_count = 0
         renamed_count = 0
+        title_checks = 3 if verify_recent_titles else 0
+        title_cutoff = arrow.utcnow().shift(hours=-24)
         for activity in newest_activities_first(self.client.get_activities(**filters)):
             strava_activity_type = (
                 getattr(activity, "sport_type", None) or activity.type
             )
-            # Keep legacy imports in their existing groups, except for trail runs.
-            if LEGACY_SPORT_TYPE and isinstance(activity, stravalib.model.Activity) and strava_activity_type != "TrailRun":
-                strava_activity_type = activity.type
             activity_type = normalize_activity_type(strava_activity_type)
+            # Preserve specific sports even when the legacy type is Workout.
+            if (
+                LEGACY_SPORT_TYPE
+                and isinstance(activity, stravalib.model.Activity)
+                and activity_type not in {"Trail Run", "Badminton", "TableTennis"}
+            ):
+                strava_activity_type = activity.type
+                activity_type = normalize_activity_type(strava_activity_type)
             if self.only_run and activity_type not in {"Run", "Trail Run"}:
                 continue
+            if title_checks and arrow.get(activity.start_date) >= title_cutoff:
+                title_checks -= 1
+                try:
+                    detail = self.client.get_activity(int(activity.id))
+                    title = (detail.name or "").strip()
+                    if title:
+                        activity.name = title
+                except Exception as error:
+                    # Keep the list response usable if detail requests are limited.
+                    title_checks = 0
+                    print(f"Title check deferred ({type(error).__name__}).")
             incoming_polyline = _activity_polyline(activity)
             existing_activity = (
                 self.session.query(Activity).filter_by(run_id=int(activity.id)).first()
