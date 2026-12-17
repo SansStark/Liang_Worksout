@@ -65809,5 +65809,53 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 7
+},
+{
+"run_id": 21374604545,
+"name": "☀️ 午后跑步",
+"distance": 4343.5,
+"moving_time": "0:32:05",
+"type": "Run",
+"start_date": "2026-12-17 06:23:21+00:00",
+"start_date_local": "2026-12-17 14:23:21",
+"location_country": "天空之镜——北航沙河校区主楼喷泉, 高教园中街, 大王庄, 沙河镇, 昌平区, 北京市, 102206, 中国",
+"summary_polyline": "ojatFyxrdUK?ITp@Vd@E_@IAJX@VCJNLF@DRH\\B^I?BP@LEJOBGA[U_BEGCUISo@iDYqAO}@?SE_@Om@?IFWVYlAa@PK\\G`AY\\Of@KDE@EaAmGBKNI^GXAf@MDO?]DEFC?CEA}BPe@??CZ?f@Kx@Gj@IPIBI?gAIoASGMAA@OCGBe@@UD[?k@JOFMNMRCTBt@HVJLNLVFZEV@lAHVEROFK@SEcCEQGGOCg@?eBJg@N_@ZIj@Bn@L^ZZZF|COTIDG@IEgCCSQQoADuALc@NGFQb@Ej@@PF\\FPJLPHRBdCMn@IHK@_@E_BCa@GGMCcAB}ALSDOLOTG^A`@F^FNPTTHf@?bCONEJK?SE{BESGGUGkAHOAu@BMBa@^O`@E\\Fn@FPTVNFVBhAGj@Ah@GJIDKE_CCUCIMEO?gAHi@?g@DWLQPQp@@\\BPHVRXZJv@Cx@Iv@CLGDGBYIyBAMIKMA}@F[?cAHUHSNKVGf@Bf@DPLVfAv@?HiAj@cAZ]PGCAEU}AIQKEO@a@La@JWJcAXq@Xi@NWJk@LiAf@oA^EDu@LWGGC[cB?O",
+"average_heartrate": 132.7,
+"average_speed": 2.256,
+"elevation_gain": 81.0,
+"source": "strava",
+"best_efforts": [
+{
+"name": "400m",
+"distance": 400.0,
+"elapsed_time": 142
+},
+{
+"name": "1K",
+"distance": 1000.0,
+"elapsed_time": 405
+}
+],
+"best_efforts_synced_at": "2026-12-17T13:13:33.080433+00:00",
+"best_efforts_version": 2,
+"device_watts": true,
+"streak": 8,
+"province": "北京市"
+},
+{
+"run_id": 21377095155,
+"name": "重量训练（晚上）",
+"distance": 0.0,
+"moving_time": "1:01:52",
+"type": "Workout",
+"start_date": "2026-12-17 11:57:33+00:00",
+"start_date_local": "2026-12-17 19:57:33",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 103.0,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 8
 }
 ]
