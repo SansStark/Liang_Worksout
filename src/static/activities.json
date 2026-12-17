@@ -65742,7 +65742,7 @@
 },
 {
 "run_id": 21351647726,
-"name": "午后远足",
+"name": "冲向羽球场",
 "distance": 320.5,
 "moving_time": "0:04:49",
 "type": "Hike",
@@ -65764,10 +65764,10 @@
 },
 {
 "run_id": 21352313599,
-"name": "晚间羽毛球",
+"name": "晚间羽毛球with雨、聶、佬",
 "distance": 45.9,
 "moving_time": "0:58:04",
-"type": "Workout",
+"type": "Badminton",
 "start_date": "2026-12-15 10:04:02+00:00",
 "start_date_local": "2026-12-15 18:04:02",
 "location_country": null,
@@ -65796,7 +65796,7 @@
 },
 {
 "run_id": 21366819077,
-"name": "重量训练（下午）",
+"name": "第1️⃣0️⃣7️⃣天丨练背with杰",
 "distance": 0.0,
 "moving_time": "1:09:42",
 "type": "Workout",
@@ -65812,7 +65812,7 @@
 },
 {
 "run_id": 21374604545,
-"name": "☀️ 午后跑步",
+"name": "好久不见with佳宇学姐、bg、FJD",
 "distance": 4343.5,
 "moving_time": "0:32:05",
 "type": "Run",
@@ -65824,6 +65824,11 @@
 "average_speed": 2.256,
 "elevation_gain": 81.0,
 "source": "strava",
+"temperature_min": 1.5,
+"temperature_max": 1.5,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
 "best_efforts": [
 {
 "name": "400m",
@@ -65844,7 +65849,7 @@
 },
 {
 "run_id": 21377095155,
-"name": "重量训练（晚上）",
+"name": "第1️⃣0️⃣8️⃣天丨练胸with杰、晨",
 "distance": 0.0,
 "moving_time": "1:01:52",
 "type": "Workout",
