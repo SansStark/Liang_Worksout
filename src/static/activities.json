@@ -65862,5 +65862,27 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 8
+},
+{
+"run_id": 21395338933,
+"name": "午间远足",
+"distance": 11569.9,
+"moving_time": "3:14:56",
+"type": "Hike",
+"start_date": "2026-12-19 04:32:28+00:00",
+"start_date_local": "2026-12-19 12:32:28",
+"location_country": "上庄路, 延寿镇, 昌平区, 北京市, 102200, 中国",
+"summary_polyline": "k~_uFgi~dU_@LWbAaAAKkCJmAQM@Om@`@q@EGZOa@s@Ye@AYw@Hm@a@k@c@CG_Ai@y@Hk@TO`BFc@FaAMdAJf@QOKSJRGy@c@d@TBPq@q@YiB]QO_@@e@d@aBKu@RoB~@c@t@{Ah@h@@s@\\J@gA\\Rr@s@[GGW\\Gv@wAJa@?aAb@u@dAJrEzCfASfACfAj@v@Fp@EpAm@nALd@g@p@OVYMw@[u@qHgIeEoG_A{@o@OuBUuGEKT?b@PzAKVaA^W?]b@[c@Sj@MjA[GKs@QS]D_@P[Mw@VUjA@\\UNKC@a@Yq@g@CMcAoBt@YvCl@fB]n@A`Ce@|@XpBZv@`@vBVPx@nBBn@c@nAM`Eh@t@MXDt@eARk@[?N{@k@g@aB@g@Bp@]IQXd@Ff@z@WTT|@I^ZzAc@n@PnAm@fAc@^cACm@_@qAaBmAeAa@S{BHINc@EGwALq@MgAg@q@o@qB^i@V_Bb@GTa@sAwAYy@IsANiA?sAaAkBAeDScB@q@]cAg@uCJRMc@YiDYe@]Cs@v@g@pAeAjFClBs@lBEzBLlCUfCTjCCd@eAlB_A\\iAlBeAd@oApASpA]z@oAf@]\\]jBBnAa@xAFX^XjAZ^QFf@\\BARN@BZhA`A]jADr@ZX@fAd@UXd@MCe@d@_@@a@^Rd@SRWOEVGE[\\Vd@LGKhAc@zAH`@Fo@f@j@a@r@d@`AS`@WFBHKJ?h@JC\\lB`ApB@r@YVS[KZSWCx@JVUf@OKMPHZO@@XSCEtBYLNTa@`AYC[RGd@QH]IORYD_@y@?WBZM`@KK[Va@?WXUlBc@{@Ix@Mw@UMC`@y@SCa@FLDEGIC\\p@XJAA_@VHPt@Dw@b@z@DkAb@{@bAW?NVe@Lh@`@DTYj@DDe@\\WZDb@y@M]XI?[EeBRV@YJAG[NSPLPa@K]Bs@RNPYNXZ]Ag@We@h@@@a@SSJYRHDGIOZKb@Zr@Df@}B`Bu@~@OtAwBXwBf@i@UQCo@QYe@HKWEy@V_Bl@@xAp@z@Bn@uAt@m@L@AJc@@]XjClBfAT`Fw@pLcAjAq@lCwBfA[tAVzBlAjFTd@e@fAkF",
+"average_heartrate": 104.5,
+"average_speed": 0.989,
+"elevation_gain": 747.0,
+"source": "strava",
+"temperature_min": -2.9,
+"temperature_max": -1.9,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
+"streak": 1,
+"province": "北京市"
 }
 ]
