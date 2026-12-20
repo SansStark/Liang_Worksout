@@ -65678,7 +65678,7 @@
 },
 {
 "run_id": 21318180421,
-"name": "第1️⃣0️⃣3️⃣天丨练背with聶、晨",
+"name": "第1️⃣0️⃣3️⃣天丨练背with聶维、晨",
 "distance": 0.0,
 "moving_time": "1:06:14",
 "type": "Workout",
@@ -65865,7 +65865,7 @@
 },
 {
 "run_id": 21395338933,
-"name": "白嫖银山塔林成功",
+"name": "白嫖银山塔林成功with 聶维、顾乡、坤哥",
 "distance": 11569.9,
 "moving_time": "3:14:56",
 "type": "Hike",
@@ -65884,5 +65884,21 @@
 "weather_source": "open-meteo",
 "streak": 1,
 "province": "北京市"
+},
+{
+"run_id": 21409975031,
+"name": "第1️⃣0️⃣9️⃣天丨练肩with杰、晨",
+"distance": 0.0,
+"moving_time": "0:59:34",
+"type": "Workout",
+"start_date": "2026-12-20 12:00:25+00:00",
+"start_date_local": "2026-12-20 20:00:25",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 102.2,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 2
 }
 ]
