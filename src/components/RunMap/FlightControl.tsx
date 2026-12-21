@@ -1,4 +1,4 @@
-import { IS_CHINESE } from '@/utils/const';
+import { useLocale } from '../Dashboard/hooks/useLocale';
 import styles from './style.module.css';
 
 interface IFlightControlProps {
@@ -10,7 +10,8 @@ const FlightControl = ({
   hideFlights,
   setHideFlights,
 }: IFlightControlProps) => {
-  const label = IS_CHINESE
+  const zh = useLocale().locale === 'zh';
+  const label = zh
     ? hideFlights
       ? '显示飞行轨迹'
       : '屏蔽飞行轨迹'

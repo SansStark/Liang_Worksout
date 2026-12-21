@@ -1,3 +1,4 @@
+import { provinceLabel } from '../utils/mapLanguage';
 import { memo, useEffect, useMemo, useState } from 'react';
 import type { Activity, SportFilter } from '../types';
 import { useLocale } from '../hooks/useLocale';
@@ -209,7 +210,7 @@ export const ChinaMap = memo(function ChinaMap({
                 onMouseLeave={() => setHoveredProvince(null)}
                 role={visited && onSelectProvince ? 'button' : undefined}
                 tabIndex={visited && onSelectProvince ? 0 : undefined}
-                aria-label={`${name} · ${count} ${locale === 'zh' ? '次活动' : 'activities'}`}
+                aria-label={`${provinceLabel(name, locale)} · ${count} ${locale === 'zh' ? '次活动' : 'activities'}`}
                 aria-pressed={
                   visited && onSelectProvince ? isSelected : undefined
                 }
@@ -237,7 +238,7 @@ export const ChinaMap = memo(function ChinaMap({
         {displayProvince && (
           <>
             <span className="font-medium text-[var(--color-text)]">
-              {displayProvince}
+              {provinceLabel(displayProvince, locale)}
             </span>
             {displayCount > 0 && (
               <span className="ml-1.5">

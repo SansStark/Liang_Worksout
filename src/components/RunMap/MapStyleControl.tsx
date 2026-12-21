@@ -1,3 +1,4 @@
+import { useLocale } from '../Dashboard/hooks/useLocale';
 import styles from './style.module.css';
 
 interface IMapStyleControlProps {
@@ -5,17 +6,20 @@ interface IMapStyleControlProps {
   setMapStyleVariant: (_variant: 'original' | 'satellite') => void;
 }
 
-const styleOptions = [
-  { id: 'original' as const, label: 'Mapbox v11' },
-  { id: 'satellite' as const, label: 'Satellite' },
-];
-
 const MapStyleControl = ({
   mapStyleVariant,
   setMapStyleVariant,
 }: IMapStyleControlProps) => {
+  const zh = useLocale().locale === 'zh';
   const nextVariant = mapStyleVariant === 'original' ? 'satellite' : 'original';
 
+  const label = zh
+    ? nextVariant === 'satellite'
+      ? '切换到卫星地图'
+      : '切换到标准地图'
+    : nextVariant === 'satellite'
+      ? 'Switch to satellite map'
+      : 'Switch to standard map';
   return (
     <div className={'mapboxgl-ctrl mapboxgl-ctrl-group ' + styles.mapStyleCtrl}>
       <button
@@ -26,12 +30,8 @@ const MapStyleControl = ({
             : styles.mapStyleOriginal
         }
         onClick={() => setMapStyleVariant(nextVariant)}
-        title={`Switch map style to ${
-          styleOptions.find((option) => option.id === nextVariant)?.label
-        }`}
-        aria-label={`Switch map style to ${
-          styleOptions.find((option) => option.id === nextVariant)?.label
-        }`}
+        title={label}
+        aria-label={label}
       >
         <span className="mapboxgl-ctrl-icon" aria-hidden="true"></span>
       </button>

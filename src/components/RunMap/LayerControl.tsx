@@ -1,4 +1,4 @@
-import { IS_CHINESE } from '@/utils/const';
+import { useLocale } from '../Dashboard/hooks/useLocale';
 import styles from './style.module.css';
 export default function LayerControl({
   layer,
@@ -9,16 +9,17 @@ export default function LayerControl({
   enabled: boolean;
   onToggle: () => void;
 }) {
+  const zh = useLocale().locale === 'zh';
   const label =
     layer === 'tracks'
-      ? IS_CHINESE
+      ? zh
         ? enabled
           ? '隐藏运动轨迹'
           : '显示运动轨迹'
         : enabled
           ? 'Hide activity tracks'
           : 'Show activity tracks'
-      : IS_CHINESE
+      : zh
         ? enabled
           ? '隐藏地铁线路'
           : '显示地铁线路'

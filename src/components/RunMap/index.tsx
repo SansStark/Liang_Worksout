@@ -1,3 +1,5 @@
+import { useLocale } from '../Dashboard/hooks/useLocale';
+import { mapLanguage } from '../Dashboard/utils/mapLanguage';
 import MapboxLanguage from '@mapbox/mapbox-gl-language';
 import React, {
   useRef,
@@ -18,7 +20,7 @@ import Map, {
 } from 'react-map-gl';
 import useActivities from '@/hooks/useActivities';
 import {
-  IS_CHINESE,
+  IS_CHINESE as SHOW_REGION_OVERLAY,
   ROAD_LABEL_DISPLAY,
   MAPBOX_TOKEN,
   MAP_TILE_STYLE_DARK,
@@ -199,6 +201,10 @@ const RunMap = ({
   showYearSelector = true,
   timelinePosition = null,
 }: IRunMapProps) => {
+  const { locale } = useLocale();
+  const { language, controls } = mapLanguage(locale);
+  // Mapbox reads control translations at creation. Keep camera and layer state above the keyed Map.
+  const attachedMap = useRef<MapboxMap | null>(null);
   const { countries, provinces } = useActivities();
   const mapRef = useRef<MapRef>(null);
   const [lights, setLights] = useState(PRIVACY_MODE ? false : LIGHTS_ON);
@@ -235,7 +241,7 @@ const RunMap = ({
   const [mapGeoData, setMapGeoData] =
     useState<FeatureCollection<RPGeometry> | null>(null);
   const [isLoadingMapData, setIsLoadingMapData] = useState(false);
-  const [mapError, setMapError] = useState<string | null>(null);
+  const [mapError, setMapError] = useState(false);
   const tileErrorCountRef = useRef(0);
   const hasInitializedMapStyleRef = useRef(false);
   const backgroundLayerDefaultsRef = useRef<Record<string, unknown>>({});
@@ -320,7 +326,7 @@ const RunMap = ({
   const handleTileError = useCallback(() => {
     tileErrorCountRef.current += 1;
     if (tileErrorCountRef.current >= 10) {
-      setMapError('Some map tiles are unavailable. Try refreshing the page.');
+      setMapError(true);
     }
   }, []);
 
@@ -470,41 +476,44 @@ const RunMap = ({
     (ref: MapRef) => {
       if (ref !== null) {
         const map = ref.getMap();
-        if (map && IS_CHINESE) {
-          map.addControl(new MapboxLanguage({ defaultLanguage: 'zh-Hans' }));
+        if (attachedMap.current !== map) {
+          attachedMap.current = map;
+          mapRef.current = null;
+          backgroundLayerDefaultsRef.current = {};
+          map.addControl(new MapboxLanguage({ defaultLanguage: language }));
+          map.on('data', (event) => {
+            if (
+              attachedMap.current !== map ||
+              event.dataType !== 'style' ||
+              mapRef.current
+            ) {
+              return;
+            }
+            if (!ROAD_LABEL_DISPLAY) {
+              const layers = map.getStyle().layers;
+              const labelLayerNames = layers
+                .filter(
+                  (layer: any) =>
+                    !layer.id.startsWith('subway-') &&
+                    (layer.type === 'symbol' || layer.type === 'composite') &&
+                    layer.layout.text_field !== null
+                )
+                .map((layer: any) => layer.id);
+              labelLayerNames.forEach((layerId) => {
+                map.removeLayer(layerId);
+              });
+            }
+            mapRef.current = ref;
+            applyMapProjection(
+              map,
+              lights,
+              is3dMapEnabled,
+              lightsOffBackgroundColor
+            );
+            switchLayerVisibility(map, lights);
+            applyMapboxTerrain(map, is3dMapEnabled);
+          });
         }
-        // all style resources have been downloaded
-        // and the first visually complete rendering of the base style has occurred.
-        // it's odd. when use style other than mapbox, the style.load event is not triggered.Add commentMore actions
-        // so I use data event instead of style.load event and make sure we handle it only once.
-        map.on('data', (event) => {
-          if (event.dataType !== 'style' || mapRef.current) {
-            return;
-          }
-          if (!ROAD_LABEL_DISPLAY) {
-            const layers = map.getStyle().layers;
-            const labelLayerNames = layers
-              .filter(
-                (layer: any) =>
-                  !layer.id.startsWith('subway-') &&
-                  (layer.type === 'symbol' || layer.type === 'composite') &&
-                  layer.layout.text_field !== null
-              )
-              .map((layer: any) => layer.id);
-            labelLayerNames.forEach((layerId) => {
-              map.removeLayer(layerId);
-            });
-          }
-          mapRef.current = ref;
-          applyMapProjection(
-            map,
-            lights,
-            is3dMapEnabled,
-            lightsOffBackgroundColor
-          );
-          switchLayerVisibility(map, lights);
-          applyMapboxTerrain(map, is3dMapEnabled);
-        });
       }
       if (mapRef.current) {
         const map = mapRef.current.getMap();
@@ -518,11 +527,11 @@ const RunMap = ({
         applyMapboxTerrain(map, is3dMapEnabled);
       }
     },
-    [mapRef, lights, is3dMapEnabled, lightsOffBackgroundColor]
+    [language, lights, is3dMapEnabled, lightsOffBackgroundColor]
   );
 
   useEffect(() => {
-    if (isBigMap && IS_CHINESE && !mapGeoData && !isLoadingMapData) {
+    if (isBigMap && SHOW_REGION_OVERLAY && !mapGeoData && !isLoadingMapData) {
       setIsLoadingMapData(true);
       geoJsonForMap()
         .then((data) => {
@@ -533,12 +542,12 @@ const RunMap = ({
           setIsLoadingMapData(false);
         });
     }
-  }, [isBigMap, IS_CHINESE, mapGeoData, isLoadingMapData]);
+  }, [isBigMap, SHOW_REGION_OVERLAY, mapGeoData, isLoadingMapData]);
 
   const combinedGeoData = useMemo(() => {
     if (!showTracks)
       return { type: 'FeatureCollection' as const, features: [] };
-    if (isBigMap && IS_CHINESE && mapGeoData) {
+    if (isBigMap && SHOW_REGION_OVERLAY && mapGeoData) {
       // Show boundary and line together, combine geoData(only when not combine yet)
       if (geoData.features.length === initGeoDataLength) {
         return {
@@ -718,15 +727,8 @@ const RunMap = ({
     <Map
       {...localViewState}
       projection={{ name: 'globe' }}
-      locale={
-        IS_CHINESE
-          ? {
-              'GeolocateControl.FindMyLocation': '定位到我的位置',
-              'GeolocateControl.LocationNotAvailable':
-                '无法定位：请允许定位权限，并使用 HTTPS 或本机地址访问',
-            }
-          : undefined
-      }
+      key={locale}
+      locale={controls}
       onMove={onMove}
       onMoveEnd={onMoveEnd}
       onClick={picking ? pick.click : handleMapClick}
@@ -753,9 +755,13 @@ const RunMap = ({
       )}
       {mapError && (
         <div className={styles.mapErrorNotification}>
-          <span>{mapError}</span>
+          <span>
+            {locale === 'zh'
+              ? '部分地图瓦片加载失败，请刷新页面。'
+              : 'Some map tiles are unavailable. Try refreshing the page.'}
+          </span>
           <button type="button" onClick={() => window.location.reload()}>
-            Reload
+            {locale === 'zh' ? '刷新' : 'Reload'}
           </button>
         </div>
       )}
@@ -990,7 +996,11 @@ const RunMap = ({
         >
           <div
             role="img"
-            aria-label="当前光标对应的轨迹位置"
+            aria-label={
+              locale === 'zh'
+                ? '当前光标对应的轨迹位置'
+                : 'Route position at cursor'
+            }
             data-timeline-route-marker="true"
             data-longitude={timelinePosition.coordinate[0]}
             data-latitude={timelinePosition.coordinate[1]}

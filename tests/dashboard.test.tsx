@@ -1099,3 +1099,27 @@ test('route picker deduplicates segments, excludes filtered IDs and sorts by loc
   assert.deepEqual(routeCandidates([], index), []);
   assert.deepEqual(routeCandidates([1], new Map()), []);
 });
+
+import {
+  mapLanguage,
+  provinceLabel,
+} from '../src/components/Dashboard/utils/mapLanguage';
+import provinceData from '../src/components/Dashboard/assets/china-provinces.json';
+
+test('map place names and native controls use the dashboard language', () => {
+  const zh = mapLanguage('zh');
+  assert.equal(zh.language, 'zh-Hans');
+  assert.equal(zh.controls?.['FullscreenControl.Enter'], '进入全屏');
+  assert.equal(zh.controls?.['NavigationControl.ZoomIn'], '放大');
+  assert.match(zh.controls?.['TouchPanBlocker.Message'] ?? '', /双指/);
+  assert.deepEqual(mapLanguage('en'), { language: 'en', controls: undefined });
+  for (const {
+    properties: { name },
+  } of provinceData.features) {
+    if (!name) continue;
+    assert.equal(provinceLabel(name, 'zh'), name);
+    assert.match(provinceLabel(name, 'en'), /^[a-z ]+$/i);
+  }
+  assert.equal(provinceLabel('山西省', 'en'), 'Shanxi');
+  assert.equal(provinceLabel('陕西省', 'en'), 'Shaanxi');
+});

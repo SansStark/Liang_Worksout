@@ -1,9 +1,10 @@
+import { useLocale } from '../Dashboard/hooks/useLocale';
 import { useState } from 'react';
 import { GeolocateControl } from 'react-map-gl';
-import { IS_CHINESE } from '@/utils/const';
 import styles from './style.module.css';
 
 const UserLocationControl = () => {
+  const zh = useLocale().locale === 'zh';
   const [error, setError] = useState<string | null>(null);
 
   return (
@@ -27,21 +28,21 @@ const UserLocationControl = () => {
           switch (event.code) {
             case 1:
               setError(
-                IS_CHINESE
+                zh
                   ? '定位权限被拒绝，请在浏览器的网站设置中允许定位后刷新页面。'
                   : 'Location access was denied. Allow location in your browser’s site settings, then reload.'
               );
               break;
             case 3:
               setError(
-                IS_CHINESE
+                zh
                   ? '定位超时，请检查设备的定位服务，或到信号较好的地方重试。'
                   : 'Location timed out. Check your device’s location services or try again with a better signal.'
               );
               break;
             default:
               setError(
-                IS_CHINESE
+                zh
                   ? '暂时无法获取位置，请确认设备已开启定位服务后重试。'
                   : 'Location is unavailable. Enable your device’s location services and try again.'
               );
@@ -54,9 +55,7 @@ const UserLocationControl = () => {
           <button
             type="button"
             onClick={() => setError(null)}
-            aria-label={
-              IS_CHINESE ? '关闭定位提示' : 'Dismiss location message'
-            }
+            aria-label={zh ? '关闭定位提示' : 'Dismiss location message'}
           >
             ×
           </button>
