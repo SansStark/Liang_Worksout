@@ -24,7 +24,10 @@ import {
   buildYearGrid,
 } from '../src/components/Dashboard/components/ContributionHeatmap';
 import { SummaryPage } from '../src/components/Dashboard/components/SummaryPage';
-import { ActivityLog } from '../src/components/Dashboard/components/ActivityLog';
+import {
+  ActivityLog,
+  activityMatcher,
+} from '../src/components/Dashboard/components/ActivityLog';
 
 import { ProfileCard } from '../src/components/Dashboard/components/ProfileCard';
 import { ChinaMap } from '../src/components/Dashboard/components/ChinaMap';
@@ -827,6 +830,28 @@ test('heatmap columns are Monday–Sunday for Sunday/Monday year starts and leap
   );
 });
 
+test('activity search matches all words across titles and sport labels before pagination', () => {
+  const item = activity({
+    type: 'Workout',
+    name: '第1️⃣0️⃣8️⃣天 练胸with杰',
+    moving_time: '01:01:01',
+    distance: 0,
+  });
+  for (const query of ['  杰   健身  ', '108 WITH', 'workOUT 练胸', '  ']) {
+    assert.ok(activityMatcher(query)(item));
+  }
+  assert.ok(!activityMatcher('练胸 徒步')(item));
+  assert.ok(activityMatcher('球类')(activity({ type: 'Ball Sports' })));
+  const rows = [
+    ...Array(17).fill(item),
+    activity({ type: 'Run', name: '晨跑' }),
+  ];
+  const result = summarize(rows.filter(activityMatcher('健身')));
+  assert.equal(result.count, 17);
+  assert.equal(result.distance, 0);
+  assert.equal(result.seconds, 17 * 3661);
+});
+
 test('activity log uses legacy weather and elevation data and exposes sortable headers', () => {
   const run = activity({
     elevation_gain: 358.9,
@@ -844,6 +869,8 @@ test('activity log uses legacy weather and elevation data and exposes sortable h
       />
     );
   const markup = render([run]);
+  assert.match(markup, /运动记录/);
+  assert.match(markup, /role="searchbox"/);
   assert.ok(markup.includes('海拔爬升'));
   assert.ok(markup.includes('天气'));
   assert.ok(markup.includes(formatTemperatureRange(-3.2, 4.7, 71)));

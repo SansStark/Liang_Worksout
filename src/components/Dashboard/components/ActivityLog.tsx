@@ -1,4 +1,6 @@
-import { Fragment, useState, useMemo } from 'react';
+import { Fragment, useState, useMemo, useRef } from 'react';
+import { TYPE_LABELS } from '@/utils/displaySport';
+import { summarize } from '../utils/summary';
 import type { Activity, SportFilter } from '../types';
 import { formatDuration } from '../hooks/useActivities';
 import {
@@ -33,6 +35,21 @@ const PAGE_SIZE = 16;
 
 type DistanceFilter = 'all' | '10' | '20' | '40';
 
+export function activityMatcher(query: string) {
+  const normalize = (value: string) =>
+    value
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/[\uFE0F\u20E3]/g, '');
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  return (activity: Activity) => {
+    if (!terms.length) return true;
+    const { name, type } = activity;
+    const text = normalize(`${name ?? ''} ${type} ${TYPE_LABELS[type] ?? ''}`);
+    return terms.every((term) => text.includes(term));
+  };
+}
+
 function typeIcon(type: string): string {
   const icons: Record<string, string> = {
     Run: '🏃',
@@ -60,6 +77,13 @@ export function ActivityLog({
 }: ActivityLogProps) {
   const { t, locale } = useLocale();
   const [page, setPage] = useState(0);
+  const [query, setQuery] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  const changeQuery = (value: string) => {
+    if (selectedActivity) onSelectActivity?.(null);
+    setQuery(value);
+    setPage(0);
+  };
   const [distFilter, setDistFilter] = useState<DistanceFilter>('all');
   const [sortKey, setSortKey] = useState<ActivitySortKey>('date');
   const [sortDirection, setSortDirection] =
@@ -91,7 +115,9 @@ export function ActivityLog({
   };
 
   const sorted = useMemo(() => {
+    const matches = activityMatcher(query);
     const filtered = activities.filter((a) => {
+      if (!matches(a)) return false;
       const km = a.distance / 1000;
       switch (raceOnly ? 'all' : distFilter) {
         case '10':
@@ -107,7 +133,11 @@ export function ActivityLog({
     return filtered.sort((a, b) =>
       compareActivities(a, b, sortKey, sortDirection, locale)
     );
-  }, [activities, distFilter, raceOnly, sortKey, sortDirection, locale]);
+  }, [activities, distFilter, raceOnly, sortKey, sortDirection, locale, query]);
+  const totals = useMemo(
+    () => (query.trim() ? summarize(sorted) : null),
+    [query, sorted]
+  );
   const selectedId = selectedActivity?.run_id;
   const [previousSelection, setPreviousSelection] = useState(selectedId);
   const [previousSorted, setPreviousSorted] = useState(sorted);
@@ -117,6 +147,12 @@ export function ActivityLog({
     const idx = sorted.findIndex((a) => a.run_id === selectedId);
     if (idx >= 0) {
       setPage(Math.floor(idx / PAGE_SIZE));
+    } else if (
+      selectedActivity &&
+      query &&
+      !activityMatcher(query)(selectedActivity)
+    ) {
+      setQuery('');
     } else if (selectedId != null && distFilter !== 'all') {
       setDistFilter('all');
     } else {
@@ -145,6 +181,51 @@ export function ActivityLog({
         </span>
       </div>
 
+      <div className="mb-3 flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-[var(--color-muted)] focus-within:border-[var(--color-accent)]">
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 6 6" />
+        </svg>
+        <input
+          ref={input}
+          role="searchbox"
+          aria-label={t('searchActivities')}
+          placeholder={t('searchActivities')}
+          className="outline-none! h-11 min-w-0 flex-1 bg-transparent text-base text-[var(--color-text)] placeholder:text-[var(--color-muted)] sm:text-sm"
+          value={query}
+          onChange={(event) => changeQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (
+              event.key === 'Escape' &&
+              !event.nativeEvent.isComposing &&
+              query
+            )
+              changeQuery('');
+          }}
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label={t('clearSearch')}
+            className="-mr-3 h-11 w-11 text-xl hover:text-[var(--color-text)]"
+            onClick={() => {
+              changeQuery('');
+              input.current?.focus();
+            }}
+          >
+            ×
+          </button>
+        )}
+      </div>
       {/* Year tabs */}
       <div
         role="group"
@@ -209,11 +290,34 @@ export function ActivityLog({
         ))}
       </div>
 
-      <p className="table-scroll-hint mb-2 text-xs text-[var(--color-muted)]">
-        {locale === 'zh'
-          ? '点击表头排序，左右滑动查看更多数据，点击记录查看路线'
-          : 'Click a header to sort; swipe for details; select a run to view its route'}
-      </p>
+      <div role="status" aria-atomic="true">
+        {totals && (
+          <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm tabular-nums text-[var(--color-muted)]">
+            <strong className="text-[var(--color-accent)]">
+              {totals.count} {t('activities')}
+            </strong>
+            <span>
+              {t('totalDistance')}{' '}
+              <b className="text-[var(--color-text)]">
+                {(totals.distance / 1000).toFixed(2)} km
+              </b>
+            </span>
+            <span>
+              {t('movingTimeTotal')}{' '}
+              <b className="text-[var(--color-text)]">
+                {formatDuration(totals.seconds)}
+              </b>
+            </span>
+          </div>
+        )}
+      </div>
+      {sorted.length > 0 && (
+        <p className="table-scroll-hint mb-2 text-xs text-[var(--color-muted)]">
+          {locale === 'zh'
+            ? '点击表头排序，左右滑动查看更多数据，点击记录查看路线'
+            : 'Click a header to sort; swipe for details; select a run to view its route'}
+        </p>
+      )}
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[880px] text-sm">
@@ -258,11 +362,13 @@ export function ActivityLog({
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="py-10 text-center text-[var(--color-muted)]"
+                  className="py-10 text-[var(--color-muted)]"
                 >
-                  {locale === 'zh'
-                    ? '没有符合筛选条件的活动'
-                    : 'No activities match these filters'}
+                  <div className="sticky left-0 w-[min(100%,95cqw)] text-center">
+                    {locale === 'zh'
+                      ? '没有符合筛选条件的活动，请尝试其他关键词或调整筛选条件'
+                      : 'No activities found. Try another keyword or change the filters.'}
+                  </div>
                 </td>
               </tr>
             )}

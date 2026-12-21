@@ -201,7 +201,7 @@ export function formatPace(speedMs: number): string {
   return `${min}:${sec.toString().padStart(2, '0')}`;
 }
 
-export function formatDuration(timeStr: string): string {
+export function formatDuration(timeStr: string | number): string {
   const secs = parseMovingTime(timeStr);
   const h = Math.floor(secs / 3600);
   const m = Math.floor((secs % 3600) / 60);

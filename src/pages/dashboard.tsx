@@ -31,6 +31,7 @@ import {
 } from '@/components/Dashboard/utils/activityTypes';
 import '@/components/Dashboard/index.css';
 import { TimelineRouteProvider } from '@/components/Dashboard/hooks/useTimelineRoutePosition';
+import { TYPE_LABELS } from '@/utils/displaySport';
 
 const TracksPage = lazy(() =>
   import('@/components/Dashboard/components/TracksPage').then((module) => ({
@@ -42,17 +43,6 @@ const SummaryPage = lazy(() =>
     default: module.SummaryPage,
   }))
 );
-const TYPE_LABELS: Record<string, string> = {
-  Run: '跑步',
-  'Trail Run': '越野跑',
-  Ride: '骑行',
-  Hike: '徒步',
-  Workout: '健身',
-  'Ball Sports': '球类运动',
-  Flight: '飞行',
-  RoadTrip: '自驾',
-  Train: '铁路',
-};
 
 const DashboardContent = () => {
   const { activities, years, thisYear } = useActivities();
