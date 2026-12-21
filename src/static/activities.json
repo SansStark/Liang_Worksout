@@ -10905,6 +10905,7 @@
 },
 {
 "run_id": 9735249199,
+"is_workout": true,
 "name": "备战潍坊半马\n第二个训练日\nEz10k,高温让ez不再easy\n强风脚感很不赖",
 "distance": 10044.5,
 "moving_time": "0:52:59",
@@ -10951,6 +10952,7 @@
 },
 {
 "run_id": 9742361265,
+"is_workout": true,
 "name": "看！萤火虫！\n备战潍坊半马\n第三个训练日\nEz一个小时",
 "distance": 10103.7,
 "moving_time": "0:57:41",
@@ -10997,6 +10999,7 @@
 },
 {
 "run_id": 9748220042,
+"is_workout": true,
 "name": "备战潍坊半马\n第四个训练日\nEz 10k",
 "distance": 11019.4,
 "moving_time": "0:58:18",
@@ -11043,6 +11046,7 @@
 },
 {
 "run_id": 9754622549,
+"is_workout": true,
 "name": "备战潍坊半马\n第五个训练日\nEz10k",
 "distance": 11115.7,
 "moving_time": "0:59:38",
@@ -11210,6 +11214,7 @@
 },
 {
 "run_id": 9775419541,
+"is_workout": true,
 "name": "Evening Run\n惨遭拉爆",
 "distance": 7019.2,
 "moving_time": "0:32:12",
@@ -11287,6 +11292,7 @@
 },
 {
 "run_id": 9781359847,
+"is_workout": true,
 "name": "入队！",
 "distance": 10019.6,
 "moving_time": "0:40:02",
@@ -11471,6 +11477,7 @@
 },
 {
 "run_id": 9801877862,
+"is_workout": true,
 "name": "Evening Run",
 "distance": 6086.0,
 "moving_time": "0:29:29",
@@ -11710,6 +11717,7 @@
 },
 {
 "run_id": 9834649505,
+"is_workout": true,
 "name": "Night Run",
 "distance": 8010.4,
 "moving_time": "0:45:25",
@@ -12152,6 +12160,7 @@
 },
 {
 "run_id": 9886219176,
+"is_workout": true,
 "name": "天冷宜Pb",
 "distance": 10023.9,
 "moving_time": "0:39:18",
@@ -12305,6 +12314,7 @@
 },
 {
 "run_id": 9898846218,
+"is_workout": true,
 "name": "浅浅测个5K 飞影PB3.0真是为PB而生",
 "distance": 5036.8,
 "moving_time": "0:18:49",
@@ -12469,6 +12479,7 @@
 },
 {
 "run_id": 9930474362,
+"is_workout": true,
 "name": "试图 16K 却崩了",
 "distance": 10009.4,
 "moving_time": "0:39:41",
@@ -12708,6 +12719,7 @@
 },
 {
 "run_id": 9947607095,
+"is_workout": true,
 "name": "3-2-1 3K@3:35",
 "distance": 3028.3,
 "moving_time": "0:10:48",
@@ -12744,6 +12756,7 @@
 },
 {
 "run_id": 9947608510,
+"is_workout": true,
 "name": "3-2-1 2K没顶上去",
 "distance": 2009.6,
 "moving_time": "0:07:15",
@@ -12780,6 +12793,7 @@
 },
 {
 "run_id": 9947609403,
+"is_workout": true,
 "name": "3-2-1 1K顶得很艰难",
 "distance": 1021.4,
 "moving_time": "0:03:29",
@@ -12816,6 +12830,7 @@
 },
 {
 "run_id": 9947610461,
+"is_workout": true,
 "name": "3-2-1 2K没顶上去送个1K",
 "distance": 1017.1,
 "moving_time": "0:03:37",
@@ -12903,6 +12918,7 @@
 },
 {
 "run_id": 9967018305,
+"is_workout": true,
 "name": "Ez 10K",
 "distance": 10011.2,
 "moving_time": "0:51:32",
@@ -12949,6 +12965,7 @@
 },
 {
 "run_id": 9973864535,
+"is_workout": true,
 "name": "tempo 16K@4:05",
 "distance": 16012.9,
 "moving_time": "1:04:57",
@@ -12995,6 +13012,7 @@
 },
 {
 "run_id": 9980335477,
+"is_workout": true,
 "name": "2*（8*R）",
 "distance": 9669.9,
 "moving_time": "0:48:40",
@@ -13189,6 +13207,7 @@
 },
 {
 "run_id": 10017633220,
+"is_workout": true,
 "name": "5321",
 "distance": 13619.4,
 "moving_time": "0:56:56",
@@ -13378,6 +13397,7 @@
 },
 {
 "run_id": 10041819428,
+"is_workout": true,
 "name": "操场半马意外PB",
 "distance": 21219.3,
 "moving_time": "1:21:50",
@@ -15952,6 +15972,7 @@
 },
 {
 "run_id": 10403431687,
+"is_workout": true,
 "name": "Afternoon Run",
 "distance": 12017.5,
 "moving_time": "0:53:11",
@@ -16029,6 +16050,7 @@
 },
 {
 "run_id": 10408536622,
+"is_workout": true,
 "name": "4*1.6@355",
 "distance": 11165.6,
 "moving_time": "0:56:59",
@@ -16075,6 +16097,7 @@
 },
 {
 "run_id": 10413569393,
+"is_workout": true,
 "name": "Afternoon Run",
 "distance": 12029.5,
 "moving_time": "0:56:53",
@@ -16152,6 +16175,7 @@
 },
 {
 "run_id": 10423060377,
+"is_workout": true,
 "name": "Afternoon Run",
 "distance": 15040.8,
 "moving_time": "1:07:26",
@@ -16198,6 +16222,7 @@
 },
 {
 "run_id": 10428283189,
+"is_workout": true,
 "name": "Afternoon Run",
 "distance": 16166.9,
 "moving_time": "1:12:25",
@@ -17096,6 +17121,7 @@
 },
 {
 "run_id": 10581443410,
+"is_workout": true,
 "name": "10*1K@335",
 "distance": 13773.4,
 "moving_time": "1:16:24",
@@ -17246,6 +17272,7 @@
 },
 {
 "run_id": 10600057515,
+"is_workout": true,
 "name": "30*400@330 超额完成，没热身开跑了五个不想跑了，跑到十个觉得自己行了，想着今天跑20个就可以了，跑了17个觉得20个问题不大，可以试试25个，25都跑完了，还剩5个，跑一个少一个，也还是跑完了。总的来说400间隙速度不设置太高还是挺好跑下来的。",
 "distance": 13667.9,
 "moving_time": "0:51:51",
@@ -17724,6 +17751,7 @@
 },
 {
 "run_id": 10783807265,
+"is_workout": true,
 "name": "Morning Run",
 "distance": 10114.5,
 "moving_time": "1:00:12",
@@ -17858,6 +17886,7 @@
 },
 {
 "run_id": 10793855006,
+"is_workout": true,
 "name": "南滨路看夜景",
 "distance": 16091.6,
 "moving_time": "1:13:28",
@@ -18425,6 +18454,7 @@
 },
 {
 "run_id": 10871796367,
+"is_workout": true,
 "name": "Afternoon Trail Run",
 "distance": 14370.2,
 "moving_time": "2:58:01",
@@ -18543,6 +18573,7 @@
 },
 {
 "run_id": 10908534770,
+"is_workout": true,
 "name": "Evening Run",
 "distance": 6471.5,
 "moving_time": "0:35:09",
@@ -19619,6 +19650,7 @@
 },
 {
 "run_id": 11060511099,
+"is_workout": true,
 "name": "又到玉兰花开的季节了",
 "distance": 1607.9,
 "moving_time": "0:05:59",
@@ -19911,6 +19943,7 @@
 },
 {
 "run_id": 11110300870,
+"is_workout": true,
 "name": "5*1.6@340",
 "distance": 8418.7,
 "moving_time": "0:31:45",
@@ -20081,6 +20114,7 @@
 },
 {
 "run_id": 11140450039,
+"is_workout": true,
 "name": "3*3K@340",
 "distance": 12021.7,
 "moving_time": "0:51:49",
@@ -20251,6 +20285,7 @@
 },
 {
 "run_id": 11155750637,
+"is_workout": true,
 "name": "6*1.6@335",
 "distance": 10221.5,
 "moving_time": "1:00:24",
@@ -20596,6 +20631,7 @@
 },
 {
 "run_id": 11202284810,
+"is_workout": true,
 "name": "赛前测速，艰难PB1秒",
 "distance": 10224.4,
 "moving_time": "0:36:40",
@@ -20822,6 +20858,7 @@
 },
 {
 "run_id": 11246114128,
+"is_workout": true,
 "name": "Evening Run",
 "distance": 15684.0,
 "moving_time": "1:00:58",
@@ -21459,6 +21496,7 @@
 },
 {
 "run_id": 11298927474,
+"is_workout": true,
 "name": "Night Run",
 "distance": 797.9,
 "moving_time": "0:02:26",
@@ -21615,6 +21653,7 @@
 },
 {
 "run_id": 11361204734,
+"is_workout": true,
 "name": "好热🥵",
 "distance": 10011.2,
 "moving_time": "0:40:01",
@@ -22062,6 +22101,7 @@
 },
 {
 "run_id": 11416622608,
+"is_workout": true,
 "name": "飘吧飘吧",
 "distance": 1004.1,
 "moving_time": "0:03:11",
@@ -22385,6 +22425,7 @@
 },
 {
 "run_id": 11471203617,
+"is_workout": true,
 "name": "10个400",
 "distance": 4491.1,
 "moving_time": "0:14:23",
@@ -22421,6 +22462,7 @@
 },
 {
 "run_id": 11471213458,
+"is_workout": true,
 "name": "13个300",
 "distance": 5631.7,
 "moving_time": "0:22:00",
@@ -22498,6 +22540,7 @@
 },
 {
 "run_id": 11502552824,
+"is_workout": true,
 "name": "4*2K@325未遂，感冒太难受",
 "distance": 8482.3,
 "moving_time": "0:29:45",
@@ -23130,6 +23173,7 @@
 },
 {
 "run_id": 11580169076,
+"is_workout": true,
 "name": "Night Run",
 "distance": 2008.2,
 "moving_time": "0:06:58",
@@ -28075,6 +28119,7 @@
 },
 {
 "run_id": 12753818667,
+"is_workout": true,
 "name": "三峰solo",
 "distance": 22037.4,
 "moving_time": "3:42:30",
@@ -29030,6 +29075,7 @@
 },
 {
 "run_id": 12833214895,
+"is_workout": true,
 "name": "2*3K@405+3K@355",
 "distance": 10563.4,
 "moving_time": "0:49:51",
@@ -29148,6 +29194,7 @@
 },
 {
 "run_id": 12835032055,
+"is_workout": true,
 "name": "6K@355，原本4分，马哥基操",
 "distance": 6049.9,
 "moving_time": "0:23:38",
@@ -29261,6 +29308,7 @@
 },
 {
 "run_id": 12835034501,
+"is_workout": true,
 "name": "1.6K",
 "distance": 1614.9,
 "moving_time": "0:05:28",
@@ -29415,6 +29463,7 @@
 },
 {
 "run_id": 12856312972,
+"is_workout": true,
 "name": "意外PB，16K跑进1小时了",
 "distance": 16010.8,
 "moving_time": "0:58:58",
@@ -29652,6 +29701,7 @@
 },
 {
 "run_id": 12889996322,
+"is_workout": true,
 "name": "30个400@320，圈速80。",
 "distance": 13697.8,
 "moving_time": "0:48:50",
@@ -30013,6 +30063,7 @@
 },
 {
 "run_id": 12942082665,
+"is_workout": true,
 "name": "7个1K@327，3个800。跑崩也值得记录",
 "distance": 8079.4,
 "moving_time": "0:38:23",
@@ -30234,6 +30285,7 @@
 },
 {
 "run_id": 12956843757,
+"is_workout": true,
 "name": "10个1K@322,rec3min",
 "distance": 12345.6,
 "moving_time": "1:02:29",
@@ -31510,6 +31562,7 @@
 },
 {
 "run_id": 13158752383,
+"is_workout": true,
 "name": "香百20K探路",
 "distance": 19974.4,
 "moving_time": "3:11:58",
@@ -31997,6 +32050,7 @@
 },
 {
 "run_id": 13165950438,
+"is_workout": true,
 "name": "6*200@31s,rec2min",
 "distance": 2297.6,
 "moving_time": "0:12:20",
@@ -32184,6 +32238,7 @@
 },
 {
 "run_id": 13212859903,
+"is_workout": true,
 "name": "香山大鸡腿",
 "distance": 20235.9,
 "moving_time": "3:01:22",
@@ -32975,6 +33030,7 @@
 },
 {
 "run_id": 13330838861,
+"is_workout": true,
 "name": "5*800@340",
 "distance": 4714.3,
 "moving_time": "0:21:09",
@@ -33108,6 +33164,7 @@
 },
 {
 "run_id": 13341230512,
+"is_workout": true,
 "name": "10*1K@334",
 "distance": 13771.6,
 "moving_time": "1:07:38",
@@ -34266,6 +34323,7 @@
 },
 {
 "run_id": 13411843114,
+"is_workout": true,
 "name": "7*1K@330",
 "distance": 7778.2,
 "moving_time": "0:33:51",
@@ -34308,6 +34366,7 @@
 },
 {
 "run_id": 13411987572,
+"is_workout": true,
 "name": "3*1K@335",
 "distance": 4006.7,
 "moving_time": "0:17:59",
@@ -34765,6 +34824,7 @@
 },
 {
 "run_id": 13445672776,
+"is_workout": true,
 "name": "25个400@320",
 "distance": 11380.4,
 "moving_time": "0:44:00",
@@ -35889,6 +35949,7 @@
 },
 {
 "run_id": 13570507001,
+"is_workout": true,
 "name": "30*400@321",
 "distance": 13072.3,
 "moving_time": "0:49:12",
@@ -36309,6 +36370,7 @@
 },
 {
 "run_id": 13628990796,
+"is_workout": true,
 "name": "下坡也让我感受感受320配",
 "distance": 12008.6,
 "moving_time": "0:41:32",
@@ -36840,6 +36902,7 @@
 },
 {
 "run_id": 13701912444,
+"is_workout": true,
 "name": "好菜啊，练了一个冬天，还跑不到三个月前的水平了",
 "distance": 8312.5,
 "moving_time": "0:30:55",
@@ -37746,6 +37809,7 @@
 },
 {
 "run_id": 13879687891,
+"is_workout": true,
 "name": "雨战浙大",
 "distance": 12807.3,
 "moving_time": "0:49:36",
@@ -37793,6 +37857,7 @@
 },
 {
 "run_id": 13885369029,
+"is_workout": true,
 "name": "五郎山溜腿",
 "distance": 9677.7,
 "moving_time": "2:00:11",
@@ -37888,6 +37953,7 @@
 },
 {
 "run_id": 13927129126,
+"is_workout": true,
 "name": "10*800@320rec2min,第二周浙大训练",
 "distance": 8304.4,
 "moving_time": "0:33:51",
@@ -37950,6 +38016,7 @@
 },
 {
 "run_id": 13953673477,
+"is_workout": true,
 "name": "夜袭五郎山",
 "distance": 9711.5,
 "moving_time": "1:56:21",
@@ -42986,6 +43053,7 @@
 },
 {
 "run_id": 15614369975,
+"is_workout": true,
 "name": "8*1k@332rec2:40",
 "distance": 11210.4,
 "moving_time": "0:47:07",
@@ -49723,6 +49791,7 @@
 },
 {
 "run_id": 16626329848,
+"is_workout": true,
 "name": "备赛重马第一周：周二有氧16公里，前七公里一区，加到二区",
 "distance": 16124.6,
 "moving_time": "1:16:13",
@@ -49826,6 +49895,7 @@
 },
 {
 "run_id": 16636463216,
+"is_workout": true,
 "name": "备赛重马第一周：周三速度课，2*(6*（400-rec30s-400)rec 1min)",
 "distance": 11469.8,
 "moving_time": "0:47:24",
@@ -49965,6 +50035,7 @@
 },
 {
 "run_id": 16654993595,
+"is_workout": true,
 "name": "备赛重马第一周：周五有氧跑16公里 纯一区",
 "distance": 16022.9,
 "moving_time": "1:19:10",
@@ -50426,6 +50497,7 @@
 },
 {
 "run_id": 16765280960,
+"is_workout": true,
 "name": "备赛重马第三周：周三速度课，0度，3*4k@405rec1k。",
 "distance": 19946.6,
 "moving_time": "1:32:27",
@@ -50513,6 +50585,7 @@
 },
 {
 "run_id": 16782999760,
+"is_workout": true,
 "name": "备赛重马第三周：周五有氧跑19公里，450配速，144心率。vaporfly鞋，体感不错，但脚底还是不适。",
 "distance": 19133.6,
 "moving_time": "1:32:09",
@@ -51175,6 +51248,7 @@
 },
 {
 "run_id": 16898970700,
+"is_workout": true,
 "name": "备赛重马第五周：周四轻松跑30分钟",
 "distance": 4824.5,
 "moving_time": "0:27:53",
@@ -51289,6 +51363,7 @@
 },
 {
 "run_id": 16930175463,
+"is_workout": true,
 "name": "备赛重马第五周：周日长距离，16@435+25@400。38公里差点不行了。天太冷了，不太好吃胶补水，全程吃了四根胶。补水一次。小腿后侧和大腿相连处感受最强烈。",
 "distance": 41010.3,
 "moving_time": "2:53:16",
@@ -53435,6 +53510,7 @@
 },
 {
 "run_id": 17362169212,
+"is_workout": true,
 "name": "备赛石马第二周：周三质量课405-400-355-350",
 "distance": 13210.6,
 "moving_time": "0:55:15",
@@ -54513,6 +54589,7 @@
 },
 {
 "run_id": 17684906972,
+"is_workout": true,
 "name": "2.4@400-350*3*2",
 "distance": 15472.4,
 "moving_time": "1:03:42",
@@ -55088,6 +55165,7 @@
 },
 {
 "run_id": 17766499474,
+"is_workout": true,
 "name": "备赛石家庄半马10*800@340rec90s",
 "distance": 8844.6,
 "moving_time": "0:38:22",
@@ -60335,6 +60413,7 @@
 },
 {
 "run_id": 19454611781,
+"is_workout": true,
 "name": "32度的北京，可以一战！",
 "distance": 17008.6,
 "moving_time": "1:22:33",
@@ -62004,6 +62083,7 @@
 },
 {
 "run_id": 20005402673,
+"is_workout": true,
 "name": "川大小强度",
 "distance": 5809.6,
 "moving_time": "0:22:39",
@@ -62345,6 +62425,7 @@
 },
 {
 "run_id": 20095216968,
+"is_workout": true,
 "name": "早🐦with景瑞哥，2k+10*400@310rec90s",
 "distance": 7721.3,
 "moving_time": "0:29:43",
@@ -62890,6 +62971,7 @@
 },
 {
 "run_id": 20192435622,
+"is_workout": true,
 "name": "备赛CURA丨5*2k@335",
 "distance": 10554.2,
 "moving_time": "0:41:01",
@@ -63345,6 +63427,7 @@
 },
 {
 "run_id": 20289329341,
+"is_workout": true,
 "name": "备赛CURA丨5*2k@335-330，330未遂，依旧卡在这里",
 "distance": 10357.1,
 "moving_time": "0:38:22",
@@ -63720,6 +63803,7 @@
 },
 {
 "run_id": 20387381662,
+"is_workout": true,
 "name": "5*2k@335",
 "distance": 10413.5,
 "moving_time": "0:39:13",
