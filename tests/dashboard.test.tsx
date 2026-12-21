@@ -23,6 +23,7 @@ import {
   isRunning,
   orderActivityTypes,
   matchesActivityFilter,
+  matchesActivityTag,
 } from '../src/components/Dashboard/utils/activityTypes';
 import { StatsCards } from '../src/components/Dashboard/components/StatsCards';
 import {
@@ -876,6 +877,16 @@ test('activity log uses legacy weather and elevation data and exposes sortable h
     );
   const markup = render([run]);
   assert.match(markup, /运动记录/);
+  assert.match(markup, /活动年份.*活动距离.*40km\+.*活动标签.*比赛.*强度课/s);
+  assert.equal(
+    matchesActivityTag(activity({ type: 'Workout' }), 'workout'),
+    false
+  );
+  const tagged = activity({ type: 'Run', is_workout: true });
+  assert.ok(matchesActivityTag(tagged, 'workout'));
+  assert.ok(matchesActivityTag(tagged, null));
+  assert.ok(!matchesActivityTag(tagged, 'race'));
+  assert.ok(matchesActivityTag(activity({ is_race: true }), 'race'));
   assert.match(markup, /role="searchbox"/);
   assert.ok(markup.includes('海拔爬升'));
   assert.ok(markup.includes('天气'));

@@ -2,6 +2,7 @@ import { Fragment, useState, useMemo, useRef } from 'react';
 import { TYPE_LABELS } from '@/utils/displaySport';
 import { summarize } from '../utils/summary';
 import type { Activity, SportFilter } from '../types';
+import type { ActivityTag } from '../utils/activityTypes';
 import { formatDuration } from '../hooks/useActivities';
 import {
   formatPaceOrSpeed,
@@ -27,8 +28,8 @@ interface ActivityLogProps {
   selectedActivity?: Activity | null;
   onSelectActivity?: (a: Activity | null) => void;
   filter?: SportFilter;
-  raceOnly?: boolean;
-  setRaceOnly?: (value: boolean) => void;
+  tag?: ActivityTag;
+  setTag?: (value: ActivityTag) => void;
 }
 
 const PAGE_SIZE = 16;
@@ -89,8 +90,8 @@ export function ActivityLog({
   years,
   year,
   setYear,
-  raceOnly = false,
-  setRaceOnly,
+  tag = null,
+  setTag,
   selectedActivity,
   onSelectActivity,
 }: ActivityLogProps) {
@@ -138,7 +139,7 @@ export function ActivityLog({
     const filtered = activities.filter((a) => {
       if (!matches(a)) return false;
       const km = a.distance / 1000;
-      switch (raceOnly ? 'all' : distFilter) {
+      switch (distFilter) {
         case '10':
           return km >= 10;
         case '20':
@@ -152,7 +153,7 @@ export function ActivityLog({
     return filtered.sort((a, b) =>
       compareActivities(a, b, sortKey, sortDirection, locale)
     );
-  }, [activities, distFilter, raceOnly, sortKey, sortDirection, locale, query]);
+  }, [activities, distFilter, sortKey, sortDirection, locale, query]);
   const totals = useMemo(
     () => (query.trim() ? summarize(sorted) : null),
     [query, sorted]
@@ -281,8 +282,8 @@ export function ActivityLog({
       {/* Distance filter */}
       <div
         role="group"
-        aria-label={locale === 'zh' ? '活动记录筛选' : 'Activity filters'}
-        className="mb-5 flex flex-wrap items-center gap-2"
+        aria-label={locale === 'zh' ? '活动距离' : 'Activity distance'}
+        className="mb-3 flex flex-wrap items-center gap-2"
       >
         {(
           [
@@ -290,19 +291,42 @@ export function ActivityLog({
             ['10', '10km+'],
             ['20', '20km+'],
             ['40', '40km+'],
-            ['race', locale === 'zh' ? '比赛' : 'Race'],
-          ] as [DistanceFilter | 'race', string][]
+          ] as [DistanceFilter, string][]
         ).map(([val, label]) => (
           <button
             key={val}
-            aria-pressed={(raceOnly ? 'race' : distFilter) === val}
+            aria-pressed={distFilter === val}
             onClick={() => {
-              if (raceOnly || val === 'race') setRaceOnly?.(val === 'race');
-              else onSelectActivity?.(null);
-              setDistFilter(val === 'race' ? 'all' : val);
+              onSelectActivity?.(null);
+              setDistFilter(val);
               setPage(0);
             }}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${(raceOnly ? 'race' : distFilter) === val ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)]'}`}
+            className={`rounded-full px-3 py-1 text-xs font-medium ${distFilter === val ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)]'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        role="group"
+        aria-label={locale === 'zh' ? '活动标签' : 'Activity tags'}
+        className="mb-5 flex flex-wrap items-center gap-2"
+      >
+        {(
+          [
+            ['race', locale === 'zh' ? '比赛' : 'Race'],
+            ['workout', locale === 'zh' ? '强度课' : 'Workout'],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            aria-pressed={tag === value}
+            onClick={() => {
+              setTag?.(tag === value ? null : value);
+              setPage(0);
+            }}
+            className={`rounded-full px-3 py-1 text-xs font-medium ${tag === value ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)]'}`}
           >
             {label}
           </button>

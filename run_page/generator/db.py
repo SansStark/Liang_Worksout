@@ -119,6 +119,7 @@ class Activity(Base):
     best_efforts_synced_at = Column(String)
     best_efforts_version = Column(Integer)
     is_race = Column(Boolean)
+    is_workout = Column(Boolean)
     device_watts = Column(Boolean)
     power_efforts = Column(JSON)
     power_efforts_synced_at = Column(String)
@@ -141,6 +142,8 @@ class Activity(Base):
 
         if self.is_race:
             out["is_race"] = True
+        if self.is_workout:
+            out["is_workout"] = True
 
         if self.streak:
             out["streak"] = self.streak
@@ -247,6 +250,8 @@ def update_or_create_activity(session, run_activity, reverse_geocode=True):
         if source == "strava" and hasattr(run_activity, "workout_type"):
             # Strava uses 1 for running races and 11 for cycling races.
             activity.is_race = run_activity.workout_type in (1, 11)
+            # Workout tags for running and cycling, independent of sport type.
+            activity.is_workout = run_activity.workout_type in (3, 12)
         if getattr(run_activity, "device_watts", None) is not None:
             measured = bool(run_activity.device_watts)
             if measured != activity.device_watts:

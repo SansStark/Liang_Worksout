@@ -1,5 +1,13 @@
 import type { Activity } from '../types';
 
+export type ActivityTag = 'race' | 'workout' | null;
+
+export function matchesActivityTag(activity: Activity, tag: ActivityTag) {
+  if (tag === 'race') return activity.is_race === true;
+  if (tag === 'workout') return activity.is_workout === true;
+  return true;
+}
+
 export function matchesActivityFilter(
   activity: Activity,
   filter: string

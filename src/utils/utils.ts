@@ -54,6 +54,7 @@ export interface Activity {
   subtype?: string;
   ballSport?: BallSport;
   is_race?: boolean;
+  is_workout?: boolean;
   start_date: string;
   start_date_local: string;
   location_country?: string | null;

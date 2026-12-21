@@ -27,6 +27,7 @@ import { PersonalBest } from '@/components/Dashboard/components/PersonalBest';
 import {
   isRunning,
   matchesActivityFilter,
+  matchesActivityTag,
   orderActivityTypes,
 } from '@/components/Dashboard/utils/activityTypes';
 import '@/components/Dashboard/index.css';
@@ -57,7 +58,12 @@ const DashboardContent = () => {
     () => orderActivityTypes(activities.map((a) => a.type)),
     [activities]
   );
-  const raceOnly = params.get('race') === '1' || params.get('type') === 'Race';
+  const tag =
+    params.get('race') === '1' || params.get('type') === 'Race'
+      ? 'race'
+      : params.get('workout') === '1'
+        ? 'workout'
+        : null;
   const requestedType = params.get('type') || '';
   const category = requestedType === 'Soccer' ? 'Ball Sports' : requestedType;
   const filter = types.includes(category) ? category : 'all';
@@ -79,10 +85,10 @@ const DashboardContent = () => {
       activities.filter(
         (a) =>
           matchesActivityFilter(a, filter) &&
-          (!raceOnly || a.is_race) &&
+          matchesActivityTag(a, tag) &&
           (year === null || a.start_date_local.startsWith(String(year)))
       ),
-    [activities, filter, raceOnly, year]
+    [activities, filter, tag, year]
   );
   const exercise = useMemo(
     () => filtered.filter((a) => !isActivityExcludedFromTotals(a.type)),
@@ -122,8 +128,9 @@ const DashboardContent = () => {
         next.delete('province');
       if (year !== null && !activity.start_date_local.startsWith(String(year)))
         next.set('year', activity.start_date_local.slice(0, 4));
-      if (raceOnly && !activity.is_race) {
+      if (!matchesActivityTag(activity, tag)) {
         next.delete('race');
+        next.delete('workout');
         if (next.get('type') === 'Race') next.delete('type');
       }
       if (!matchesActivityFilter(activity, filter)) next.delete('type');
@@ -301,8 +308,13 @@ const DashboardContent = () => {
                   ))}
                 </div>
                 <ActivityLog
-                  raceOnly={raceOnly}
-                  setRaceOnly={(value) => update({ race: value ? '1' : null })}
+                  tag={tag}
+                  setTag={(value) =>
+                    update({
+                      race: value === 'race' ? '1' : null,
+                      workout: value === 'workout' ? '1' : null,
+                    })
+                  }
                   activities={filtered}
                   years={years.map(Number)}
                   year={year}
@@ -327,8 +339,8 @@ const DashboardContent = () => {
               <aside className="flex min-w-0 flex-col gap-6 overflow-hidden">
                 <ProfileCard
                   activities={
-                    raceOnly
-                      ? allExercise.filter((a) => a.is_race)
+                    tag
+                      ? allExercise.filter((a) => matchesActivityTag(a, tag))
                       : allExercise
                   }
                   filter={filter}

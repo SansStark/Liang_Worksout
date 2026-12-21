@@ -72,6 +72,16 @@ class RecentSyncTest(unittest.TestCase):
             )
         )
 
+    def test_workout_tag_is_independent_of_sport_and_clears_on_update(self):
+        for code in (3, 12, 1, 11, 2, None):
+            item = self.workout("WeightTraining")
+            item.workout_type = code
+            self.generator.client.get_activities = lambda **kw: [item]
+            self.generator.sync(False, recent_days=90)
+            [row] = self.generator.loadForMapping()
+            self.assertEqual(row.get("is_workout", False), code in (3, 12))
+            self.assertEqual(row.get("is_race", False), code in (1, 11))
+
     def test_recent_detail_renames_existing_workout_without_duplication(self):
         self.generator.client.get_activities = lambda **kw: [
             self.workout("WeightTraining")
