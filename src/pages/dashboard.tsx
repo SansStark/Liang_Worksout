@@ -118,7 +118,8 @@ const DashboardContent = () => {
     const next = new URLSearchParams(params);
     if (activity) {
       if (page === 'summary') next.delete('page');
-      next.delete('province');
+      if (province && activityProvince(activity) !== province)
+        next.delete('province');
       if (year !== null && !activity.start_date_local.startsWith(String(year)))
         next.set('year', activity.start_date_local.slice(0, 4));
       if (raceOnly && !activity.is_race) {
@@ -341,6 +342,7 @@ const DashboardContent = () => {
                 <div ref={routeSection} className="scroll-mt-28">
                   <RouteMap
                     activities={provinceFiltered}
+                    onPick={(activity) => selectActivity(activity, false)}
                     selectedActivity={selected}
                     onClearSelection={() => selectActivity(null)}
                   />

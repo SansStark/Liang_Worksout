@@ -415,6 +415,7 @@ export function TracksPage({
 
           <RouteMap
             activities={withPolyline}
+            onPick={handleSelectTrack}
             allActivities={activities}
             selectedActivity={selectedActivity}
             dark={dark}

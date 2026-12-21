@@ -1,3 +1,9 @@
+import { routeCandidates } from '../src/components/RunMap/routeCandidates';
+import displayed from '../src/static/displayActivities';
+import breaks from '../src/static/routeBreaks.json';
+import { splitRoute } from '../src/static/splitRoute';
+import * as polyline from '@mapbox/polyline';
+
 import assert from 'node:assert/strict';
 import {
   groupSplits,
@@ -1036,4 +1042,60 @@ test('split highlight clips endpoints without connecting a GPS gap', () => {
       ],
     ]
   );
+});
+
+test('display gaps only remove selected edges, including adjacent gaps', () => {
+  for (const [key, cuts] of Object.entries(breaks)) {
+    const id = Number(key);
+    const activity: Activity | undefined = displayed.find(
+      (a) => a.run_id === id
+    );
+    assert.ok(activity?.routeSegments && activity.summary_polyline, key);
+    const segments = activity.routeSegments.map((s) => polyline.decode(s));
+    const points = polyline.decode(activity.summary_polyline);
+    assert.ok(segments.every((s) => s.length >= 2));
+
+    const edges = (line: number[][]) =>
+      line.slice(1).map((point, i) => [line[i], point]);
+    const removed = new Set(cuts.map(([index]) => index));
+    assert.deepEqual(
+      segments.flatMap(edges),
+      edges(points).filter((_, i) => !removed.has(i))
+    );
+    assert.equal(splitRoute(id, ''), undefined);
+    assert.equal(splitRoute(id, polyline.encode(points.reverse())), undefined);
+  }
+});
+
+test('2024-12-15 run keeps original pace and distance across the gap', () => {
+  const run: Activity | undefined = displayed.find(
+    (a) => a.run_id === 13117597779
+  );
+  assert.ok(run?.routeSegments);
+  assert.deepEqual(
+    run.routeSegments.map((s) => polyline.decode(s).length),
+    [205, 144]
+  );
+  assert.equal(run.distance, 37514.5);
+  assert.equal(run.moving_time, '2:58:21');
+  assert.equal(run.average_speed, 3.506);
+});
+
+test('route picker deduplicates segments, excludes filtered IDs and sorts by local time', () => {
+  const first = activity({
+    run_id: 1,
+    start_date_local: '2024-12-15 07:00:00',
+  });
+  const later = activity({
+    run_id: 2,
+    start_date_local: '2024-12-15 18:00:00',
+  });
+  const index = new Map([
+    [1, first],
+    [2, later],
+  ]);
+  assert.deepEqual(routeCandidates([1, 2, 3, 1, 2], index), [later, first]);
+  assert.deepEqual(routeCandidates([1, 1], index), [first]);
+  assert.deepEqual(routeCandidates([], index), []);
+  assert.deepEqual(routeCandidates([1], new Map()), []);
 });

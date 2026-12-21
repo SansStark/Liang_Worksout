@@ -1,3 +1,4 @@
+import { splitRoute } from './splitRoute';
 import activities from './activities.json';
 import { displaySport } from '../utils/displaySport';
 import hikeRouteSegments from './hikeRouteSegments.json';
@@ -12,7 +13,9 @@ const segmentsByActivity: Record<number, string[]> = hikeRouteSegments;
 export default activities.map((raw) => {
   const type = displaySport(raw.type, raw.name);
   const activity = type === raw.type ? raw : { ...raw, type };
-  const routeSegments = segmentsByActivity[activity.run_id];
+  const routeSegments =
+    segmentsByActivity[activity.run_id] ??
+    splitRoute(activity.run_id, activity.summary_polyline);
   if (routeSegments) {
     return { ...activity, routeSegments };
   }

@@ -55,7 +55,11 @@ import LayerControl from './LayerControl';
 import UserLocationControl from '@/components/RunMap/UserLocationControl';
 import { useMapTheme, useThemeChangeCounter } from '@/hooks/useTheme';
 
+import { useRoutePicker, type RoutePicker } from './useRoutePicker';
+
 interface IRunMapProps {
+  fullscreenAction?: React.ReactNode;
+  picker?: RoutePicker;
   title: string;
   viewState: IViewState;
   setViewState: (_viewState: IViewState) => void;
@@ -182,6 +186,8 @@ const applyMapboxTerrain = (map: MapboxMap, enabled: boolean) => {
 };
 
 const RunMap = ({
+  fullscreenAction,
+  picker,
   title,
   viewState,
   setViewState,
@@ -199,6 +205,11 @@ const RunMap = ({
   const [hideFlights, setHideFlights] = useState(true);
   const [showTracks, setShowTracks] = useState(true);
   const [showSubway, setShowSubway] = useState(false);
+  const picking = showTracks && picker ? picker : undefined;
+  const pick = useRoutePicker(picking);
+  useEffect(() => {
+    pick.close();
+  }, [hideFlights]);
   const visibleGeoData = useMemo(
     () =>
       hideFlights
@@ -213,6 +224,7 @@ const RunMap = ({
   );
   // layers that should remain visible when lights are off
   const keepWhenLightsOff = [
+    'route-preview',
     'runs2-casing',
     'runs2',
     'display-only-routes-casing',
@@ -297,7 +309,11 @@ const RunMap = ({
     );
   }, [currentMapTheme, mapStyleVariant]);
 
-  const handleMapError = useCallback((error: unknown) => {
+  const handleMapError = useCallback((error: { target: MapboxMap }) => {
+    // Without a base style Mapbox cannot attach even the local route layers.
+    if (!error.target.getStyle()?.layers) {
+      error.target.setStyle({ version: 8, sources: {}, layers: [] });
+    }
     console.warn('Map reported a non-fatal loading error:', error);
   }, []);
 
@@ -713,7 +729,12 @@ const RunMap = ({
       }
       onMove={onMove}
       onMoveEnd={onMoveEnd}
-      onClick={handleMapClick}
+      onClick={picking ? pick.click : handleMapClick}
+      onMouseMove={picking ? pick.hover : undefined}
+      onMouseLeave={pick.leave}
+      onTouchStart={pick.touchStart}
+      onMoveStart={pick.close}
+      cursor={pick.activeId ? 'pointer' : undefined}
       style={style}
       mapStyle={mapStyle}
       ref={mapRefCallback}
@@ -726,6 +747,10 @@ const RunMap = ({
         }
       }}
     >
+      {pick.panel}
+      {fullscreenAction && (
+        <div className={styles.fullscreenAction}>{fullscreenAction}</div>
+      )}
       {mapError && (
         <div className={styles.mapErrorNotification}>
           <span>{mapError}</span>
@@ -797,8 +822,9 @@ const RunMap = ({
                 ? 1
                 : 2,
             'line-dasharray': dash,
-            'line-opacity':
-              isSatelliteMap || isSingleRun || isBigMap || !lights
+            'line-opacity': pick.activeId
+              ? 0.32
+              : isSatelliteMap || isSingleRun || isBigMap || !lights
                 ? 1
                 : LINE_OPACITY,
             'line-blur': isSatelliteMap ? 0.2 : 1,
@@ -846,13 +872,20 @@ const RunMap = ({
                 ? 1
                 : 2,
             'line-dasharray': [2, 2],
-            'line-opacity': displayOnlyRouteOpacity,
+            'line-opacity': pick.activeId ? 0.32 : displayOnlyRouteOpacity,
             'line-blur': isSatelliteMap ? 0.2 : 1,
           }}
           layout={{
             'line-join': 'round',
             'line-cap': 'round',
           }}
+        />
+        <Layer
+          id="route-preview"
+          type="line"
+          filter={['==', ['get', 'runId'], pick.activeId ?? -1]}
+          paint={{ 'line-color': '#ffb020', 'line-width': 5 }}
+          layout={{ 'line-join': 'round', 'line-cap': 'round' }}
         />
       </Source>
       {isSingleRouteVisible && animatedPoints.length > 0 && (
