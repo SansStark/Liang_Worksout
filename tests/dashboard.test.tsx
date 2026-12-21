@@ -1100,6 +1100,41 @@ test('route picker deduplicates segments, excludes filtered IDs and sorts by loc
   assert.deepEqual(routeCandidates([1], new Map()), []);
 });
 
+test('both rides keep the original metrics and all points on either side of the gap', () => {
+  for (const [id, before, after, distance, time, speed] of [
+    [5239277295, 226, 107, 75917.1, '3:43:59', 5.649],
+    [10976457833, 222, 109, 72864.6, '2:57:02', 6.86],
+  ] as const) {
+    const ride: Activity | undefined = displayed.find((a) => a.run_id === id);
+    assert.ok(ride?.routeSegments && ride.summary_polyline);
+    const segments = ride.routeSegments.map((s) => polyline.decode(s));
+    assert.deepEqual(
+      segments.map((points) => points.length),
+      [before, after]
+    );
+    assert.deepEqual(segments.flat(), polyline.decode(ride.summary_polyline));
+    assert.deepEqual(
+      [ride.distance, ride.moving_time, ride.average_speed],
+      [distance, time, speed]
+    );
+  }
+});
+
+test('2023-09-25 run omits both GPS jumps but keeps the short intermediate segment', () => {
+  const run: Activity | undefined = displayed.find(
+    (a) => a.run_id === 9914707985
+  );
+  assert.ok(run?.routeSegments && run.summary_polyline);
+  const points = polyline.decode(run.summary_polyline);
+  assert.equal(points.length, 333);
+  assert.deepEqual(
+    run.routeSegments.map((s) => polyline.decode(s)),
+    [points.slice(1, 3), points.slice(3)]
+  );
+  assert.equal(run.distance, 8000.6);
+  assert.equal(run.moving_time, '0:39:55');
+  assert.equal(run.average_speed, 3.341);
+});
 import {
   mapLanguage,
   provinceLabel,
