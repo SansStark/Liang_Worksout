@@ -58,9 +58,9 @@ const DashboardContent = () => {
     [activities]
   );
   const raceOnly = params.get('race') === '1' || params.get('type') === 'Race';
-  const filter = types.includes(params.get('type') || '')
-    ? params.get('type')!
-    : 'all';
+  const requestedType = params.get('type') || '';
+  const category = requestedType === 'Soccer' ? 'Ball Sports' : requestedType;
+  const filter = types.includes(category) ? category : 'all';
   const year = years.includes(params.get('year') || '')
     ? Number(params.get('year'))
     : null;

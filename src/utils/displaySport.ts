@@ -9,21 +9,28 @@ export const TYPE_LABELS: Record<string, string> = {
   RoadTrip: '自驾',
   Train: '铁路',
   Swim: '游泳',
+  Badminton: '羽毛球',
+  TableTennis: '乒乓球',
   Soccer: '足球',
   Sail: '帆船',
 };
 
-// Older exports only retained Workout. Match sport names, not generic training titles.
-const legacyBallTitle =
-  /羽毛球|乒乓球|\b(?:badminton|table[\s-]*tennis|ping[\s-]*pong)\b/i;
+export type BallSport = 'Badminton' | 'TableTennis' | 'Soccer';
+
+export function ballSportFor(
+  type: string,
+  name: string
+): BallSport | undefined {
+  if (type === 'Badminton' || type === 'TableTennis' || type === 'Soccer')
+    return type;
+  // Only legacy generic workouts need inference from the title.
+  if (type !== 'Workout') return;
+  if (/羽毛球|\bbadminton\b/i.test(name)) return 'Badminton';
+  if (/乒乓球|\b(?:table[\s-]*tennis|ping[\s-]*pong)\b/i.test(name))
+    return 'TableTennis';
+  if (/足球|\bsoccer\b/i.test(name)) return 'Soccer';
+}
 
 export function displaySport(type: string, name: string): string {
-  if (
-    type === 'Badminton' ||
-    type === 'TableTennis' ||
-    (type === 'Workout' && legacyBallTitle.test(name))
-  ) {
-    return 'Ball Sports';
-  }
-  return type;
+  return ballSportFor(type, name) ? 'Ball Sports' : type;
 }

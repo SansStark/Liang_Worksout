@@ -1,6 +1,6 @@
 import { splitRoute } from './splitRoute';
 import activities from './activities.json';
-import { displaySport } from '../utils/displaySport';
+import { ballSportFor } from '../utils/displaySport';
 import hikeRouteSegments from './hikeRouteSegments.json';
 
 // Xingzhe GPX 92646517 has 49 consecutive fixes followed by one isolated fix
@@ -11,8 +11,8 @@ const danzhouRidePolyline =
 const segmentsByActivity: Record<number, string[]> = hikeRouteSegments;
 
 export default activities.map((raw) => {
-  const type = displaySport(raw.type, raw.name);
-  const activity = type === raw.type ? raw : { ...raw, type };
+  const ballSport = ballSportFor(raw.type, raw.name);
+  const activity = ballSport ? { ...raw, type: 'Ball Sports', ballSport } : raw;
   const routeSegments =
     segmentsByActivity[activity.run_id] ??
     splitRoute(activity.run_id, activity.summary_polyline);

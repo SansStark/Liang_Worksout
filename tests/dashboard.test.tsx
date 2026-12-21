@@ -11,7 +11,7 @@ import {
 } from '../src/components/Dashboard/utils/raceSplits';
 import { RaceSplits } from '../src/components/Dashboard/components/RaceSplits';
 import test from 'node:test';
-import { displaySport } from '../src/utils/displaySport';
+import { ballSportFor, displaySport } from '../src/utils/displaySport';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Activity } from '../src/utils/utils';
 import {
@@ -694,7 +694,7 @@ test('ball sports are separate from fitness even in legacy exports', () => {
   assert.equal(displaySport('Workout', '重量训练'), 'Workout');
   assert.equal(displaySport('Workout', 'Evening Tennis'), 'Workout');
   assert.equal(displaySport('Run', '途经羽毛球馆'), 'Run');
-  for (const type of ['Badminton', 'TableTennis']) {
+  for (const type of ['Badminton', 'TableTennis', 'Soccer']) {
     const ball = activity({
       type: displaySport(type, '周末比赛'),
       distance: 0,
@@ -1098,6 +1098,39 @@ test('route picker deduplicates segments, excludes filtered IDs and sorts by loc
   assert.deepEqual(routeCandidates([1, 1], index), [first]);
   assert.deepEqual(routeCandidates([], index), []);
   assert.deepEqual(routeCandidates([1], new Map()), []);
+});
+
+test('ball sports share a category but preserve searchable sport labels and icons', () => {
+  const items = [
+    ['Workout', 'Evening Badminton', 'Badminton', '羽毛球', '🏸'],
+    ['Workout', 'Ping-Pong', 'TableTennis', '乒乓球', '🏓'],
+    ['Soccer', '周末比赛', 'Soccer', '足球', '⚽'],
+  ].map(([type, name, sport, zh, icon], run_id) => {
+    const ballSport = ballSportFor(type, name);
+    assert.equal(ballSport, sport);
+    const item = activity({
+      run_id,
+      name,
+      type: displaySport(type, name),
+      ballSport,
+    });
+    assert.ok(activityMatcher('球类 ' + zh)(item));
+    assert.ok(activityMatcher(sport)(item));
+    const html = renderToStaticMarkup(
+      <ActivityLog
+        activities={[item]}
+        years={[2026]}
+        year={null}
+        setYear={() => {}}
+      />
+    );
+    assert.ok(html.includes(icon + ' ' + zh));
+    return item;
+  });
+  assert.equal(items.filter(activityMatcher('足球')).length, 1);
+  assert.equal(items.filter(activityMatcher('table tennis')).length, 1);
+  assert.equal(displaySport('Run', '足球场跑步'), 'Run');
+  assert.equal(ballSportFor('Workout', '踢足球'), 'Soccer');
 });
 
 test('both rides keep the original metrics and all points on either side of the gap', () => {

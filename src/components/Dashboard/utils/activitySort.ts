@@ -22,7 +22,7 @@ function sortValue(a: Activity, key: ActivitySortKey): string | number | null {
     case 'date':
       return new Date(a.start_date_local.replace(' ', 'T')).getTime();
     case 'type':
-      return a.type;
+      return a.ballSport ? a.type + ' ' + a.ballSport : a.type;
     case 'name':
       return a.name;
     case 'distance':

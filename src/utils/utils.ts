@@ -1,3 +1,4 @@
+import type { BallSport } from './displaySport';
 import * as mapboxPolyline from '@mapbox/polyline';
 import gcoord from 'gcoord';
 import { WebMercatorViewport } from '@math.gl/web-mercator';
@@ -51,6 +52,7 @@ export interface Activity {
   type: string;
   source?: string;
   subtype?: string;
+  ballSport?: BallSport;
   is_race?: boolean;
   start_date: string;
   start_date_local: string;

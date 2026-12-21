@@ -44,10 +44,26 @@ export function activityMatcher(query: string) {
   const terms = normalize(query).split(/\s+/).filter(Boolean);
   return (activity: Activity) => {
     if (!terms.length) return true;
-    const { name, type } = activity;
-    const text = normalize(`${name ?? ''} ${type} ${TYPE_LABELS[type] ?? ''}`);
+    const { name, type, ballSport } = activity;
+    const detail = ballSport
+      ? [
+          ballSport,
+          TYPE_LABELS[ballSport],
+          ballSport === 'TableTennis' ? 'Table Tennis Ping Pong' : '',
+        ].join(' ')
+      : '';
+    const text = normalize(
+      `${name ?? ''} ${type} ${TYPE_LABELS[type] ?? ''} ${detail}`
+    );
     return terms.every((term) => text.includes(term));
   };
+}
+
+function activityTypeLabel(a: Activity, locale: string) {
+  if (a.type !== 'Ball Sports') return a.type;
+  const sport = a.ballSport ?? a.type;
+  if (locale === 'zh') return TYPE_LABELS[sport];
+  return sport === 'TableTennis' ? 'Table Tennis' : sport;
 }
 
 function typeIcon(type: string): string {
@@ -58,6 +74,9 @@ function typeIcon(type: string): string {
     Hike: '🥾',
     Workout: '🏋',
     'Ball Sports': '🏸',
+    Badminton: '🏸',
+    TableTennis: '🏓',
+    Soccer: '⚽',
     Flight: '✈',
     RoadTrip: '🚗',
     Train: '🚆',
@@ -402,10 +421,8 @@ export function ActivityLog({
                   </td>
                   <td className="py-3">
                     <span className="text-[var(--color-muted)]">
-                      {typeIcon(a.type)}{' '}
-                      {locale === 'zh' && a.type === 'Ball Sports'
-                        ? '球类运动'
-                        : a.type}
+                      {typeIcon(a.ballSport ?? a.type)}{' '}
+                      {activityTypeLabel(a, locale)}
                     </span>
                   </td>
                   <td className="py-3">{a.name || t('run')}</td>
