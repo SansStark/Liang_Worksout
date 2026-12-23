@@ -66108,5 +66108,21 @@
 "weather_source": "open-meteo",
 "streak": 4,
 "province": "北京市"
+},
+{
+"run_id": 21442004593,
+"name": "第1️⃣1️⃣1️⃣天丨练胸with杰、晨",
+"distance": 0.0,
+"moving_time": "1:19:15",
+"type": "Workout",
+"start_date": "2026-12-23 10:10:27+00:00",
+"start_date_local": "2026-12-23 18:10:27",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 105.7,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 5
 }
 ]
