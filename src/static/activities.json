@@ -66124,5 +66124,21 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 5
+},
+{
+"run_id": 21454662185,
+"name": "第1️⃣1️⃣2️⃣天丨练背with杰、晨",
+"distance": 0.0,
+"moving_time": "1:14:25",
+"type": "Workout",
+"start_date": "2026-12-24 11:42:38+00:00",
+"start_date_local": "2026-12-24 19:42:38",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 95.2,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 6
 }
 ]
