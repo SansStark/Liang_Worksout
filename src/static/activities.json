@@ -66140,5 +66140,25 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 6
+},
+{
+"run_id": 21456606636,
+"name": "2026平安夜with雨姐、大佬、崔巍、聶维",
+"distance": 521.1,
+"moving_time": "0:01:30",
+"type": "Ride",
+"start_date": "2026-12-24 16:07:58+00:00",
+"start_date_local": "2026-12-25 00:07:58",
+"location_country": "北京航空航天大学（沙河校区）, 9, 高教园南三街, 沙河镇, 昌平区, 北京市, 102206, 中国",
+"summary_polyline": "_jatF_ordU@@Ma@BCi@aCu@yEm@}Ci@kEBMFI\\SDUMqAYaBGi@JMf@Q?QIY",
+"average_heartrate": 80.3,
+"average_speed": 5.79,
+"elevation_gain": 8.0,
+"source": "strava",
+"device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-24T22:59:40.544273+00:00",
+"streak": 7,
+"province": "北京市"
 }
 ]
