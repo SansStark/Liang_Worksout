@@ -66165,5 +66165,21 @@
 "power_efforts_synced_at": "2026-12-24T22:59:40.544273+00:00",
 "streak": 7,
 "province": "北京市"
+},
+{
+"run_id": 21462822041,
+"name": "第1️⃣1️⃣3️⃣天丨练腿with杰、晨",
+"distance": 0.0,
+"moving_time": "1:09:57",
+"type": "Workout",
+"start_date": "2026-12-25 10:25:19+00:00",
+"start_date_local": "2026-12-25 18:25:19",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 90.9,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 7
 }
 ]
