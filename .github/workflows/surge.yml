@@ -1,0 +1,58 @@
+name: Publish Surge
+
+on:
+  push:
+    branches: [main]
+  # Strava pushes with GITHUB_TOKEN and [skip ci], so listen for completion too.
+  workflow_run:
+    workflows: ['Sync Strava and push']
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: surge-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      vars.SURGE_DOMAIN != '' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SURGE_DOMAIN: ${{ vars.SURGE_DOMAIN }}
+    steps:
+      - name: Validate Surge hostname
+        run: |
+          [[ "$SURGE_DOMAIN" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?\.surge\.sh$ ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build site with client-side routing
+        env:
+          PATH_PREFIX: /
+        run: |
+          pnpm build
+          cp dist/index.html dist/200.html
+      - name: Publish static files
+        env:
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+        run: |
+          test -n "$SURGE_TOKEN"
+          npx --yes surge@0.57.1 ./dist "$SURGE_DOMAIN"
+          echo "https://$SURGE_DOMAIN/ · $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
