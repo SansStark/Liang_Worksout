@@ -66241,5 +66241,27 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 8
+},
+{
+"run_id": 21481821094,
+"name": "香山徒步with面包、云飞",
+"distance": 13860.4,
+"moving_time": "4:12:53",
+"type": "Hike",
+"start_date": "2026-12-27 04:53:13+00:00",
+"start_date_local": "2026-12-27 12:53:13",
+"location_country": "香山路, 一棵松, 南营, 香山街道, 海淀区, 北京市, 100094, 中国",
+"summary_polyline": "ecbsFa|edU@rBR\\zHTbCGpFwEfF}EnEsBjA_ARR`@Kr@aAp@@YvA?v@h@`C\\zB?tAX|@@fAQ~APr@]j@NlE^t@hBbBZ`Ax@lA@p@JBTpAGl@`@|CYjBDh@Ux@j@vAL|Ct@rCvAfCh@dBh@l@|@|F@z@_AfET~Ad@hA@zBNl@G~@BRXLl@dDnBrDE\\aArAIb@NPrDHfB}@bBPv@UjCIbBa@jCGhALjASt@r@Rz@@~@|@pBjH`@RVKlAJ\\bAOf@BtCdC?l@\\x@Sv@AjCPX`AFp@~@W`Cz@`CIjA`@~@HlAo@n@g@DCf@\\x@MdAm@`A]@U~@{@`BAf@r@fCW~FXlCb@`AHn@@dCUrALf@K`@kAh@cA@Ud@gA|@SAAl@N^KPw@{@k@}AaA_@k@Da@\\b@dCGL_AQc@Ve@?kDoAe@iAc@Wg@y@{@O_DmDw@Ma@TyBRi@\\i@h@w@bBcB|@uArAo@Dc@p@}@j@oAAiAR}BnAQe@aAYe@aA{ASGML_@m@y@qBGgBiAsAcBiDgAoAyAQs@mAz@s@H@TSLc@?a@XcAMgAb@e@d@cB^QOsA~Aw@ESe@_@GqAeD}@Il@~@l@~IhAJVj@F|@o@eAoAFc@wAs@u@Jo@IYwBeAmAwAiAk@c@BZAAc@SYAd@UUw@AMe@_AAL[IW[LKq@aBg@{@Lc@IeAn@o@g@KRa@o@]?GNq@IYZm@_Ag@^O`AMJm@Nq@Ie@\\KGA~@m@N_@Go@x@_C~@oA\\{De@i@JwBMa@u@sD_Cu@aAsByDDUS@e@}@J@Gm@^DDIIe@n@IK{@B[XWRmAT]l@]d@{BA{@hAd@AkBh@CDQVHFe@RKB_@Wg@FGG@OaAf@WXo@|@IL}AIyAnAgAl@q@Ls@t@a@Da@PMRTCMRAIg@\\MGQJDF_A^UB[LBAg@NMNACe@PYMK]i@JOKeAHc@Xc@Rm@CYZKNNh@g@Aq@h@MFeA|AmElBcIPGlAlA|Bl@dAv@nABh@c@BkEfD}L_@cEf@sAb@{EIu@DUxBmBd@yCBiEc@yDCsAhA}NMaIJc@tAyBvAkAJw@q@O",
+"average_heartrate": 84.8,
+"average_speed": 0.913,
+"elevation_gain": 857.0,
+"source": "strava",
+"temperature_min": -3.2,
+"temperature_max": 2.4,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
+"streak": 9,
+"province": "北京市"
 }
 ]
