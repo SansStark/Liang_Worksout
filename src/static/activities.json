@@ -66263,5 +66263,37 @@
 "weather_source": "open-meteo",
 "streak": 9,
 "province": "北京市"
+},
+{
+"run_id": 21495229316,
+"name": "第1️⃣1️⃣5️⃣天丨练胸with杰、晨",
+"distance": 0.0,
+"moving_time": "1:18:12",
+"type": "Workout",
+"start_date": "2026-12-28 10:07:22+00:00",
+"start_date_local": "2026-12-28 18:07:22",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 107.1,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 10
+},
+{
+"run_id": 21496879752,
+"name": "C10挂牌仪式暨保龄球大赛",
+"distance": 2.3,
+"moving_time": "1:17:29",
+"type": "Workout",
+"start_date": "2026-12-28 12:19:22+00:00",
+"start_date_local": "2026-12-28 20:19:22",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 81.7,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 10
 }
 ]
