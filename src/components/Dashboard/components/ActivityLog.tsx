@@ -1,5 +1,5 @@
 import { Fragment, useState, useMemo, useRef } from 'react';
-import { TYPE_LABELS } from '@/utils/displaySport';
+import { ballSportIcon, TYPE_LABELS } from '@/utils/displaySport';
 import { summarize } from '../utils/summary';
 import type { Activity, SportFilter } from '../types';
 import type { ActivityTag } from '../utils/activityTypes';
@@ -64,7 +64,7 @@ function activityTypeLabel(a: Activity, locale: string) {
   if (a.type !== 'Ball Sports') return a.type;
   const sport = a.ballSport ?? a.type;
   if (locale === 'zh') return TYPE_LABELS[sport];
-  return sport === 'TableTennis' ? 'Table Tennis' : sport;
+  return sport.replace(/([a-z])([A-Z])/g, '$1 $2');
 }
 
 function typeIcon(type: string): string {
@@ -75,14 +75,11 @@ function typeIcon(type: string): string {
     Hike: '🥾',
     Workout: '🏋',
     'Ball Sports': '🏸',
-    Badminton: '🏸',
-    TableTennis: '🏓',
-    Soccer: '⚽',
     Flight: '✈',
     RoadTrip: '🚗',
     Train: '🚆',
   };
-  return icons[type] ?? '📌';
+  return ballSportIcon(type) ?? icons[type] ?? '📌';
 }
 
 export function ActivityLog({

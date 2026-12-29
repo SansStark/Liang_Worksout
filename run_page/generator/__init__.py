@@ -4,7 +4,7 @@ import sys
 
 import arrow
 import stravalib
-from config import MAPPING_TYPE, run_map
+from config import BALL_SPORTS, MAPPING_TYPE, run_map
 from gpxtrackposter import track_loader
 from sqlalchemy import func, or_
 
@@ -187,7 +187,8 @@ class Generator:
             if (
                 LEGACY_SPORT_TYPE
                 and isinstance(activity, stravalib.model.Activity)
-                and activity_type not in {"Trail Run", "Badminton", "TableTennis"}
+                and activity_type != "Trail Run"
+                and activity_type not in BALL_SPORTS
             ):
                 strava_activity_type = activity.type
                 activity_type = normalize_activity_type(strava_activity_type)

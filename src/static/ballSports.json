@@ -1,0 +1,21 @@
+{
+  "Badminton": { "zh": "羽毛球", "icon": "🏸" },
+  "TableTennis": { "zh": "乒乓球", "icon": "🏓" },
+  "Soccer": { "zh": "足球", "icon": "⚽" },
+  "Padel": { "zh": "板式网球", "icon": "🎾" },
+  "Tennis": { "zh": "网球", "icon": "🎾" },
+  "Basketball": { "zh": "篮球", "icon": "🏀" },
+  "Volleyball": { "zh": "排球", "icon": "🏐" },
+  "Pickleball": { "zh": "匹克球", "icon": "🏓" },
+  "Squash": { "zh": "壁球", "icon": "🎾" },
+  "Racquetball": { "zh": "美式墙网球", "icon": "🎾" },
+  "Golf": { "zh": "高尔夫球", "icon": "⛳" },
+  "Cricket": { "zh": "板球", "icon": "🏏" },
+  "Bowling": { "zh": "保龄球", "icon": "🎳" },
+  "Baseball": { "zh": "棒球", "icon": "⚾" },
+  "Softball": { "zh": "垒球", "icon": "🥎" },
+  "Rugby": { "zh": "橄榄球", "icon": "🏉" },
+  "AmericanFootball": { "zh": "美式橄榄球", "icon": "🏈" },
+  "Handball": { "zh": "手球", "icon": "🤾" },
+  "Billiards": { "zh": "台球", "icon": "🎱" }
+}

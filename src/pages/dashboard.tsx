@@ -29,6 +29,8 @@ import {
   matchesActivityFilter,
   matchesActivityTag,
   orderActivityTypes,
+  selectedSports,
+  toggleSport,
 } from '@/components/Dashboard/utils/activityTypes';
 import '@/components/Dashboard/index.css';
 import { TimelineRouteProvider } from '@/components/Dashboard/hooks/useTimelineRoutePosition';
@@ -69,9 +71,15 @@ const DashboardContent = () => {
       : params.get('workout') === '1'
         ? 'workout'
         : null;
-  const requestedType = params.get('type') || '';
-  const category = requestedType === 'Soccer' ? 'Ball Sports' : requestedType;
-  const filter = types.includes(category) ? category : 'all';
+  const requestedType = params.get('type');
+  const sports = useMemo(
+    () => selectedSports(requestedType, types),
+    [requestedType, types]
+  );
+  const filter = sports.length > 1 ? sports : (sports[0] ?? 'all');
+  const filterKey = sports.join(',') || 'all';
+  const isSelected = (type: string) =>
+    type === 'all' ? !sports.length : sports.includes(type);
   const year = years.includes(params.get('year') || '')
     ? Number(params.get('year'))
     : null;
@@ -259,7 +267,7 @@ const DashboardContent = () => {
                 activities={items}
                 selectedActivity={selection}
                 dark={theme === 'dark'}
-                filter={filter}
+                filter={filterKey}
                 onSelectActivity={selectActivity}
                 onBack={() => update({ page: null })}
               />
@@ -287,7 +295,7 @@ const DashboardContent = () => {
                   onSelectActivity={selectActivity}
                 />
                 <ContributionHeatmap
-                  key={filter}
+                  key={filterKey}
                   activities={filtered}
                   year={year ?? Number(thisYear || new Date().getFullYear())}
                   filter={filter}
@@ -302,14 +310,14 @@ const DashboardContent = () => {
                     <button
                       key={type}
                       type="button"
-                      aria-pressed={filter === type}
+                      aria-pressed={isSelected(type)}
                       onClick={() =>
                         update({
-                          type: type === 'all' ? null : type,
+                          type: toggleSport(sports, type),
                           province: null,
                         })
                       }
-                      className={`rounded-full px-3 py-1 text-xs ${filter === type ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-border)] text-[var(--color-muted)]'}`}
+                      className={`rounded-full px-3 py-1 text-xs ${isSelected(type) ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-border)] text-[var(--color-muted)]'}`}
                     >
                       {type === 'all'
                         ? t('all')
@@ -340,7 +348,6 @@ const DashboardContent = () => {
                   onSelectActivity={(activity) =>
                     selectActivity(activity, false)
                   }
-                  filter={filter}
                 />
                 <p className="text-xs text-[var(--color-muted)]">
                   {locale === 'zh'
@@ -391,7 +398,7 @@ const DashboardContent = () => {
                   onSelectActivity={selectActivity}
                 />
                 <CalendarWidget
-                  key={`${year ?? 'all'}-${filter}`}
+                  key={`${year ?? 'all'}-${filterKey}`}
                   activities={filtered}
                   selectedActivity={selected}
                   onSelectActivity={selectActivity}

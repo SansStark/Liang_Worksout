@@ -124,6 +124,49 @@ class RecentSyncTest(unittest.TestCase):
             ["Badminton", "TableTennis", "Workout", "Workout"],
         )
 
+    def test_strava_type_wins_over_misleading_titles_and_legacy_workout(self):
+        self.generator.client.get_activities = lambda **kw: [
+            self.workout("Tennis", name="保龄球大赛", run_id=1),
+            self.workout("WeightTraining", name="Evening Tennis", run_id=2),
+            self.workout("Workout", name="夜间乒乓球", run_id=3),
+        ]
+        self.generator.sync(False, recent_days=90)
+        rows = self.generator.loadForMapping()
+        self.assertEqual(
+            {row["run_id"]: (row["type"], row["name"]) for row in rows},
+            {
+                1: ("Tennis", "保龄球大赛"),
+                2: ("Workout", "Evening Tennis"),
+                3: ("Workout", "夜间乒乓球"),
+            },
+        )
+
+    def test_specific_ball_sports_survive_import_and_reclassification(self):
+        sports = [
+            "Tennis",
+            "Basketball",
+            "Soccer",
+            "Volleyball",
+            "Pickleball",
+            "Padel",
+            "Squash",
+            "Racquetball",
+            "Golf",
+            "Cricket",
+            "Bowling",
+        ]
+        self.generator.client.get_activities = lambda **kw: [self.workout("Workout")]
+        self.generator.sync(False, recent_days=90)
+        self.generator.client.get_activities = lambda **kw: [
+            self.workout(sport, name="周末活动", run_id=i)
+            for i, sport in enumerate(sports, 1)
+        ]
+        self.generator.sync(False, recent_days=90)
+        rows = self.generator.loadForMapping()
+        self.assertEqual(
+            {row["run_id"]: row["type"] for row in rows}, dict(enumerate(sports, 1))
+        )
+
     def test_first_sync_uses_recent_window(self):
         self.generator.sync(False, recent_days=90)
         self.assertEqual(self.filters, {"after": self.now.shift(days=-90).datetime})

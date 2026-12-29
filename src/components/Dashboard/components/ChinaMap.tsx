@@ -104,7 +104,7 @@ export const ChinaMap = memo(function ChinaMap({
       {/* SVG Map — aspect-ratio wrapper prevents stretching */}
       <div className="relative" style={{ aspectRatio: `${SVG_W} / ${SVG_H}` }}>
         <svg
-          key={filter}
+          key={String(filter)}
           role="group"
           aria-label={
             locale === 'zh' ? '按省份筛选路线' : 'Filter routes by province'

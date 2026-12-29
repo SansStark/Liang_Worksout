@@ -1,3 +1,4 @@
+import json
 import os
 from collections import namedtuple
 
@@ -30,6 +31,12 @@ UTC_TIMEZONE = "UTC"
 
 start_point = namedtuple("start_point", "lat lon")
 run_map = namedtuple("polyline", "summary_polyline")
+
+# Keep the importer and the dashboard on the same set of specific sports.
+with open(
+    os.path.join(parent, "src", "static", "ballSports.json"), encoding="utf-8"
+) as f:
+    BALL_SPORTS = tuple(json.load(f))
 
 # add more type here
 TYPE_DICT = {
@@ -79,8 +86,7 @@ TYPE_DICT = {
     "HIIT": "Workout",
     "Pilates": "Workout",
     "Yoga": "Workout",
-    "Badminton": "Badminton",
-    "TableTennis": "TableTennis",
+    **{sport: sport for sport in BALL_SPORTS},
 }
 
 MAPPING_TYPE = [
@@ -98,8 +104,7 @@ MAPPING_TYPE = [
     "Snowboard",
     "Ski",
     "Workout",
-    "Badminton",
-    "TableTennis",
+    *BALL_SPORTS,
 ]
 
 STRAVA_GARMIN_TYPE_DICT = {

@@ -25,6 +25,8 @@ import {
   orderActivityTypes,
   matchesActivityFilter,
   matchesActivityTag,
+  selectedSports,
+  toggleSport,
 } from '../src/components/Dashboard/utils/activityTypes';
 import { StatsCards } from '../src/components/Dashboard/components/StatsCards';
 import {
@@ -683,22 +685,70 @@ test('transport filters show only matching dates, distance, totals and labels', 
   });
 });
 
-test('ball sports are separate from fitness even in legacy exports', () => {
-  for (const title of [
-    'Evening Badminton',
-    '夜间乒乓球',
-    '晚间羽毛球',
-    'Table Tennis',
-    'Ping-Pong',
+test('home sports toggle independently, restore all and accept old links', () => {
+  const types = ['Run', 'Trail Run', 'Ride', 'Ball Sports'];
+  const read = (value: string | null) => selectedSports(value, types);
+  const run = read(toggleSport(read(null), 'Run'));
+  assert.deepEqual(run, ['Run']);
+  const both = read(toggleSport(run, 'Trail Run'));
+  assert.deepEqual(both, ['Run', 'Trail Run']);
+  const trail = read(toggleSport(both, 'Run'));
+  assert.deepEqual(trail, ['Trail Run']);
+  assert.equal(toggleSport(trail, 'Trail Run'), null);
+  assert.equal(toggleSport(both, 'all'), null);
+  assert.deepEqual(read('Soccer'), ['Ball Sports']);
+  assert.deepEqual(read('Tennis,Run,Run,Unknown'), ['Run', 'Ball Sports']);
+  assert.deepEqual(read('Race'), []);
+  assert.deepEqual(read('Run'), ['Run']);
+  const races = types.map((type) =>
+    activity({ type, is_race: type !== 'Run' })
+  );
+  assert.deepEqual(
+    races
+      .filter(
+        (a) => matchesActivityFilter(a, both) && matchesActivityTag(a, 'race')
+      )
+      .map((a) => a.type),
+    ['Trail Run']
+  );
+});
+
+test('combined heatmap includes just selected sports and handles no matches', () => {
+  const items = ['Run', 'Trail Run', 'Ride'].map((type, i) =>
+    activity({
+      type,
+      distance: 1000 * (i + 1),
+      start_date_local: '2026-04-01 10:00:00',
+    })
+  );
+  const render = (activities: Activity[]) =>
+    renderToStaticMarkup(
+      <ContributionHeatmap
+        activities={activities}
+        year={2026}
+        filter={['Run', 'Trail Run']}
+      />
+    );
+  assert.match(render(items), /跑步 \+ 越野跑热力图/);
+  assert.match(render(items), /2 次/);
+  assert.match(render(items), /2026-04-01: 3.0 km/);
+  assert.equal(render(items), render(items.slice(0, 2)));
+  assert.equal(render(items.slice(2)), render([]));
+});
+
+test('ball classification follows the imported sport only', () => {
+  assert.equal(displaySport('Workout'), 'Workout');
+  assert.equal(ballSportFor('Workout'), undefined);
+  assert.equal(displaySport('Run'), 'Run');
+  for (const type of [
+    'Badminton',
+    'TableTennis',
+    'Soccer',
+    'Tennis',
+    'Basketball',
   ]) {
-    assert.equal(displaySport('Workout', title), 'Ball Sports');
-  }
-  assert.equal(displaySport('Workout', '重量训练'), 'Workout');
-  assert.equal(displaySport('Workout', 'Evening Tennis'), 'Workout');
-  assert.equal(displaySport('Run', '途经羽毛球馆'), 'Run');
-  for (const type of ['Badminton', 'TableTennis', 'Soccer']) {
     const ball = activity({
-      type: displaySport(type, '周末比赛'),
+      type: displaySport(type),
       distance: 0,
       moving_time: '00:30:00',
       start_date_local: '2026-01-02 08:00:00',
@@ -1114,16 +1164,19 @@ test('route picker deduplicates segments, excludes filtered IDs and sorts by loc
 
 test('ball sports share a category but preserve searchable sport labels and icons', () => {
   const items = [
-    ['Workout', 'Evening Badminton', 'Badminton', '羽毛球', '🏸'],
-    ['Workout', 'Ping-Pong', 'TableTennis', '乒乓球', '🏓'],
+    ['Badminton', '晚间练习', 'Badminton', '羽毛球', '🏸'],
+    ['TableTennis', '周末练习', 'TableTennis', '乒乓球', '🏓'],
     ['Soccer', '周末比赛', 'Soccer', '足球', '⚽'],
+    ['Tennis', '周末练习', 'Tennis', '网球', '🎾'],
+    ['Tennis', '公司保龄球大赛', 'Tennis', '网球', '🎾'],
+    ['Basketball', '周末比赛', 'Basketball', '篮球', '🏀'],
   ].map(([type, name, sport, zh, icon], run_id) => {
-    const ballSport = ballSportFor(type, name);
+    const ballSport = ballSportFor(type);
     assert.equal(ballSport, sport);
     const item = activity({
       run_id,
       name,
-      type: displaySport(type, name),
+      type: displaySport(type),
       ballSport,
     });
     assert.ok(activityMatcher('球类 ' + zh)(item));
@@ -1141,8 +1194,11 @@ test('ball sports share a category but preserve searchable sport labels and icon
   });
   assert.equal(items.filter(activityMatcher('足球')).length, 1);
   assert.equal(items.filter(activityMatcher('table tennis')).length, 1);
-  assert.equal(displaySport('Run', '足球场跑步'), 'Run');
-  assert.equal(ballSportFor('Workout', '踢足球'), 'Soccer');
+  assert.equal(items.filter(activityMatcher('网球')).length, 2);
+  assert.equal(
+    items.find((item) => item.name.includes('保龄球'))?.ballSport,
+    'Tennis'
+  );
 });
 
 test('both rides keep the original metrics and all points on either side of the gap', () => {

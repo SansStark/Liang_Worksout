@@ -1,3 +1,8 @@
+import ballSports from '../static/ballSports.json';
+
+export type BallSport = keyof typeof ballSports;
+const sports = Object.keys(ballSports) as BallSport[];
+
 export const TYPE_LABELS: Record<string, string> = {
   Run: '跑步',
   'Trail Run': '越野跑',
@@ -9,28 +14,22 @@ export const TYPE_LABELS: Record<string, string> = {
   RoadTrip: '自驾',
   Train: '铁路',
   Swim: '游泳',
-  Badminton: '羽毛球',
-  TableTennis: '乒乓球',
-  Soccer: '足球',
   Sail: '帆船',
+  ...Object.fromEntries(sports.map((sport) => [sport, ballSports[sport].zh])),
 };
 
-export type BallSport = 'Badminton' | 'TableTennis' | 'Soccer';
-
-export function ballSportFor(
-  type: string,
-  name: string
-): BallSport | undefined {
-  if (type === 'Badminton' || type === 'TableTennis' || type === 'Soccer')
-    return type;
-  // Only legacy generic workouts need inference from the title.
-  if (type !== 'Workout') return;
-  if (/羽毛球|\bbadminton\b/i.test(name)) return 'Badminton';
-  if (/乒乓球|\b(?:table[\s-]*tennis|ping[\s-]*pong)\b/i.test(name))
-    return 'TableTennis';
-  if (/足球|\bsoccer\b/i.test(name)) return 'Soccer';
+export function ballSportIcon(type: string) {
+  return isBallSport(type) ? ballSports[type].icon : undefined;
 }
 
-export function displaySport(type: string, name: string): string {
-  return ballSportFor(type, name) ? 'Ball Sports' : type;
+function isBallSport(type: string): type is BallSport {
+  return Object.hasOwn(ballSports, type);
+}
+
+export function ballSportFor(type: string): BallSport | undefined {
+  return isBallSport(type) ? type : undefined;
+}
+
+export function displaySport(type: string): string {
+  return isBallSport(type) ? 'Ball Sports' : type;
 }

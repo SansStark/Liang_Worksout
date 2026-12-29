@@ -57,14 +57,8 @@ interface HeatmapProps {
 
 const usesTime = (type: string) =>
   type === 'Training' || type === 'Ball Sports';
-function toDisplayType(
-  type: string
-): 'Run' | 'Trail Run' | 'Ride' | 'Hike' | 'Training' | 'Ball Sports' {
-  if (type === 'Trail Run' || type === 'Run') return type;
-  if (type === 'Ride') return 'Ride';
-  if (type === 'Hike') return 'Hike';
-  if (type === 'Ball Sports') return type;
-  return 'Training';
+function toDisplayType(type: string): string {
+  return Object.hasOwn(TYPE_PALETTES, type) ? type : 'Training';
 }
 
 const TYPE_PALETTES: Record<string, string[]> = {
@@ -74,23 +68,21 @@ const TYPE_PALETTES: Record<string, string[]> = {
   Hike: ['#bbf7d0', '#4ade80', '#22c55e', '#16a34a'],
   'Ball Sports': ['#99f6e4', '#5eead4', '#14b8a6', '#0d9488'],
   Training: ['#fce7f3', '#f9a8d4', '#ec4899', '#db2777'],
+  Swim: ['#bae6fd', '#7dd3fc', '#0ea5e9', '#0369a1'],
+  Sail: ['#c7d2fe', '#818cf8', '#6366f1', '#4338ca'],
+  Flight: ['#ddd6fe', '#a78bfa', '#8b5cf6', '#7c3aed'],
+  RoadTrip: ['#fef3c7', '#fcd34d', '#f59e0b', '#d97706'],
+  Train: ['#cffafe', '#67e8f9', '#06b6d4', '#0891b2'],
 };
 
 // Color for single-filter modes (intensity by global max)
-function getColor(distance: number, max: number, filter: SportFilter): string {
+function getColor(distance: number, max: number, filter: string): string {
   if (distance === 0) return 'var(--color-border)';
   const level = Math.ceil(Math.min(distance / max, 1) * 4);
   const colors: Record<string, string[]> = {
     all: ['#eef2bd', '#dce68a', '#b7c64b', '#879629'],
-    'Trail Run': TYPE_PALETTES['Trail Run'],
-    Run: TYPE_PALETTES.Run,
-    Ride: TYPE_PALETTES.Ride,
-    Hike: TYPE_PALETTES.Hike,
-    'Ball Sports': TYPE_PALETTES['Ball Sports'],
+    ...TYPE_PALETTES,
     Gym: ['#cffafe', '#67e8f9', '#0891b2', '#155e75'],
-    Flight: ['#ddd6fe', '#a78bfa', '#8b5cf6', '#7c3aed'],
-    RoadTrip: ['#fef3c7', '#fcd34d', '#f59e0b', '#d97706'],
-    Train: ['#cffafe', '#67e8f9', '#06b6d4', '#0891b2'],
   };
   const palette = colors[filter] ?? colors.all;
   return palette[level - 1] ?? palette[0];
@@ -107,6 +99,8 @@ function getColorAll(typeRatio: number, displayType: string): string {
 function typeLabel(type: string, locale: string): string {
   const map: Record<string, { zh: string; en: string }> = {
     'Trail Run': { zh: '越野跑', en: 'Trail Run' },
+    Swim: { zh: '游泳', en: 'Swim' },
+    Sail: { zh: '帆船', en: 'Sail' },
     Race: { zh: '比赛', en: 'Race' },
     Run: { zh: '跑步', en: 'Run' },
     Ride: { zh: '骑行', en: 'Ride' },
@@ -114,7 +108,7 @@ function typeLabel(type: string, locale: string): string {
     'Ball Sports': { zh: '球类运动', en: 'Ball Sports' },
     Training: { zh: '健身', en: 'Training' },
     WeightTraining: { zh: '力量训练', en: 'Weight Training' },
-    Workout: { zh: '综合训练', en: 'Workout' },
+    Workout: { zh: '健身', en: 'Workout' },
     StairStepper: { zh: '楼梯机', en: 'Stair Stepper' },
     WaterSport: { zh: '水上运动', en: 'Water Sport' },
     Flight: { zh: '飞行', en: 'Flight' },
@@ -125,9 +119,7 @@ function typeLabel(type: string, locale: string): string {
 }
 
 // Dominant display type for a day (by distance; Training is fallback)
-function dominantDisplayType(
-  acts: Activity[]
-): 'Run' | 'Trail Run' | 'Ride' | 'Hike' | 'Training' | 'Ball Sports' {
+function dominantDisplayType(acts: Activity[]): string {
   if (acts.length === 0) return 'Training';
   const sorted = [...acts].sort((a, b) => b.distance - a.distance);
   return toDisplayType(sorted[0].type);
@@ -137,7 +129,7 @@ export function buildYearGrid(
   yr: number,
   acts: Activity[],
   isGym: boolean,
-  isAll: boolean
+  colorBySport: boolean
 ) {
   const yearActivities = acts.filter(
     (a) => new Date(a.start_date_local).getFullYear() === yr
@@ -187,21 +179,14 @@ export function buildYearGrid(
 
   // Per-type max (for "all" mode per-type intensity)
   // Training and ball sports use time (seconds), others use distance
-  const typeMaxMap: Record<string, number> = {
-    'Trail Run': 1,
-    Run: 1,
-    Ride: 1,
-    Hike: 1,
-    Training: 1,
-    'Ball Sports': 1,
-  };
-  if (isAll) {
+  const typeMaxMap: Record<string, number> = {};
+  if (colorBySport) {
     dayActivitiesMap.forEach((dayActs, day) => {
       const domType = dominantDisplayType(dayActs);
       const value = usesTime(domType)
         ? dayTimeMap.get(day) || 0
         : dayActs.reduce((s, a) => s + (a.distance > 0 ? a.distance : 0), 0);
-      if (value > typeMaxMap[domType]) typeMaxMap[domType] = value;
+      if (value > (typeMaxMap[domType] ?? 1)) typeMaxMap[domType] = value;
     });
   }
 
@@ -307,22 +292,27 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
   }
 
   const isGym = false;
-  const isAll = filter === 'all';
+  const multiple = Array.isArray(filter);
+  const colorBySport = filter === 'all' || multiple;
+  const runningOnly = multiple ? filter.every(isRunning) : isRunning(filter);
+  const distanceLabels = distanceSports.filter(
+    (sport) => filter === 'all' || (multiple && filter.includes(sport))
+  );
 
   const yearData = useMemo(() => {
     if (selectedYear === 'all') {
       return allYears.map((yr) => ({
         year: yr,
-        ...buildYearGrid(yr, activities, isGym, isAll),
+        ...buildYearGrid(yr, activities, isGym, colorBySport),
       }));
     }
     return [
       {
         year: selectedYear,
-        ...buildYearGrid(selectedYear, activities, isGym, isAll),
+        ...buildYearGrid(selectedYear, activities, isGym, colorBySport),
       },
     ];
-  }, [activities, selectedYear, allYears, isGym, isAll]);
+  }, [activities, selectedYear, allYears, isGym, colorBySport]);
 
   const dayLabels =
     locale === 'zh'
@@ -331,7 +321,7 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
 
   // Which display types are present this year
   const presentDisplayTypes = useMemo(() => {
-    if (!isAll) return [];
+    if (!colorBySport) return [];
     const yearToCheck = selectedYear === 'all' ? null : selectedYear;
     const types = new Set(
       activities
@@ -342,10 +332,8 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
         )
         .map((a) => toDisplayType(a.type))
     );
-    return (
-      ['Run', 'Trail Run', 'Ride', 'Hike', 'Training', 'Ball Sports'] as const
-    ).filter((t) => types.has(t));
-  }, [activities, selectedYear, isAll]);
+    return Object.keys(TYPE_PALETTES).filter((type) => types.has(type));
+  }, [activities, selectedYear, colorBySport]);
 
   // Gym: monthly session breakdown
   const gymMonthlyData = useMemo(() => {
@@ -367,11 +355,14 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
     WaterSport: '#06b6d4',
   };
 
+  const sportLabel = (multiple ? filter : [filter])
+    .map((type) => typeLabel(type, locale))
+    .join(' + ');
   const heatmapTitle =
     filter !== 'all'
       ? locale === 'zh'
-        ? `${typeLabel(filter, locale)}热力图`
-        : `${typeLabel(filter, locale)} Heatmap`
+        ? `${sportLabel}热力图`
+        : `${sportLabel} Heatmap`
       : t('heatmapTitle');
 
   const handleSelectYear = (yr: number | 'all') => {
@@ -668,7 +659,7 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                     const bgColor =
                       day.distance === 0
                         ? 'var(--color-border)'
-                        : isAll
+                        : colorBySport
                           ? getColorAll(day.typeRatio, day.domType)
                           : getColor(day.distance, max, filter);
                     const titleText =
@@ -676,8 +667,7 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                         ? day.date
                         : isGym
                           ? `${day.date}: ${day.distance} session(s)`
-                          : usesTime(day.domType) &&
-                              !isActivityExcludedFromTotals(filter)
+                          : usesTime(day.domType)
                             ? `${day.date}: ${Math.round(day.timeSecs / 60)}min`
                             : `${day.date}: ${(day.activities.reduce((s, a) => s + a.distance, 0) / 1000).toFixed(1)} km`;
                     return (
@@ -761,7 +751,7 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
       )}
       {/* Legend */}
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        {isAll ? (
+        {colorBySport ? (
           presentDisplayTypes.map((tp) => (
             <span
               key={tp}
@@ -815,9 +805,9 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
             <span>Liang</span>
           </div>
           <div className="ml-auto grid min-w-0 gap-1.5 tabular-nums">
-            {isAll && (
+            {distanceLabels.length > 0 && (
               <div className="flex flex-wrap justify-end gap-x-3 gap-y-1">
-                {distanceSports.map((sport) => {
+                {distanceLabels.map((sport) => {
                   const label = typeLabel(sport, locale);
                   const meters = yearData.reduce(
                     (sum, year) => sum + year.stats.sportDistances[sport],
@@ -892,7 +882,7 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                 </span>
               )}
               {selectedYear !== 'all' &&
-                (filter === 'Run' || filter === 'Trail Run') &&
+                runningOnly &&
                 yearData[0].stats.pace > 0 && (
                   <span className="flex items-center gap-1">
                     <svg

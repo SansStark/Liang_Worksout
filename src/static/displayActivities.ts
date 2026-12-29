@@ -24,7 +24,7 @@ export function withRoute(activity: Activity): Activity {
 }
 
 export default (activities as Activity[]).map((raw) => {
-  const ballSport = ballSportFor(raw.type, raw.name);
+  const ballSport = ballSportFor(raw.type);
   const activity = ballSport ? { ...raw, type: 'Ball Sports', ballSport } : raw;
   return raw.summary_polyline ? withRoute(activity) : activity;
 });

@@ -1,2 +1,2 @@
 export type { Activity } from '@/utils/utils';
-export type SportFilter = string;
+export type SportFilter = string | string[];
