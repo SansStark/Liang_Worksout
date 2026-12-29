@@ -66295,5 +66295,43 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 10
+},
+{
+"run_id": 21509041691,
+"name": "冲向上酒🍷",
+"distance": 1781.0,
+"moving_time": "0:25:28",
+"type": "Hike",
+"start_date": "2026-12-29 12:22:47+00:00",
+"start_date_local": "2026-12-29 20:22:47",
+"location_country": null,
+"summary_polyline": "a|_tFc}tdUDIEJBPAPs@pCMVIF?XK@_@Ne@LYNwFzA]NuBj@q@TuAXK?GUIGeA\\QBSAS]Gs@Qu@CWs@zF}Ah@u@^eDbAi@TkCv@c@He@Ly@ZKPC\\Jp@@\\KX?XLfATdA@j@b@jBVbBHZHh@`@jBFPHD\\Wr@UTMjA]NCbA]LI^Ij@STQ@YHU\\Y~Aa@h@IFJ",
+"average_heartrate": 88.2,
+"average_speed": 1.166,
+"elevation_gain": 13.0,
+"source": "strava",
+"temperature_min": -1.6,
+"temperature_max": -1.6,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
+"streak": 11,
+"province": "北京市"
+},
+{
+"run_id": 21509907269,
+"name": "第1️⃣1️⃣6️⃣天丨练背with晨",
+"distance": 0.0,
+"moving_time": "0:51:43",
+"type": "Workout",
+"start_date": "2026-12-29 13:03:30+00:00",
+"start_date_local": "2026-12-29 21:03:30",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 99.9,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 11
 }
 ]
