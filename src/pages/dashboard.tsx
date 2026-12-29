@@ -21,7 +21,7 @@ import { ContributionHeatmap } from '@/components/Dashboard/components/Contribut
 import { ActivityLog } from '@/components/Dashboard/components/ActivityLog';
 import { ProfileCard } from '@/components/Dashboard/components/ProfileCard';
 import { ChinaMap } from '@/components/Dashboard/components/ChinaMap';
-import { RouteMap } from '@/components/Dashboard/components/RouteMap';
+import { RouteData } from '@/components/Dashboard/components/RouteData';
 import { CalendarWidget } from '@/components/Dashboard/components/CalendarWidget';
 import { PersonalBest } from '@/components/Dashboard/components/PersonalBest';
 import {
@@ -34,6 +34,11 @@ import '@/components/Dashboard/index.css';
 import { TimelineRouteProvider } from '@/components/Dashboard/hooks/useTimelineRoutePosition';
 import { TYPE_LABELS } from '@/utils/displaySport';
 
+const RouteMap = lazy(() =>
+  import('@/components/Dashboard/components/RouteMap').then((m) => ({
+    default: m.RouteMap,
+  }))
+);
 const TracksPage = lazy(() =>
   import('@/components/Dashboard/components/TracksPage').then((module) => ({
     default: module.TracksPage,
@@ -207,6 +212,9 @@ const DashboardContent = () => {
             >
               Summary
             </Link>
+            <Link to="/explore" className="text-sm text-[var(--color-muted)]">
+              {locale === 'zh' ? '探索' : 'Explore'}
+            </Link>
             <button
               type="button"
               aria-label={theme === 'dark' ? '切换浅色模式' : '切换深色模式'}
@@ -245,14 +253,18 @@ const DashboardContent = () => {
             onSelectActivity={selectActivity}
           />
         ) : page === 'tracks' ? (
-          <TracksPage
-            activities={filtered}
-            selectedActivity={selected}
-            dark={theme === 'dark'}
-            filter={filter}
-            onSelectActivity={selectActivity}
-            onBack={() => update({ page: null })}
-          />
+          <RouteData activities={filtered} selected={selected} wall>
+            {(items, selection) => (
+              <TracksPage
+                activities={items}
+                selectedActivity={selection}
+                dark={theme === 'dark'}
+                filter={filter}
+                onSelectActivity={selectActivity}
+                onBack={() => update({ page: null })}
+              />
+            )}
+          </RouteData>
         ) : (
           <main className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6">
             {activities.length === 0 && (
@@ -352,12 +364,27 @@ const DashboardContent = () => {
                   onSelectProvince={(value) => update({ province: value })}
                 />
                 <div ref={routeSection} className="scroll-mt-28">
-                  <RouteMap
-                    activities={provinceFiltered}
-                    onPick={(activity) => selectActivity(activity, false)}
-                    selectedActivity={selected}
-                    onClearSelection={() => selectActivity(null)}
-                  />
+                  <Suspense
+                    fallback={
+                      <div className="min-h-[490px]" role="status">
+                        {t('loading')}
+                      </div>
+                    }
+                  >
+                    <RouteData
+                      activities={provinceFiltered}
+                      selected={selected}
+                    >
+                      {(items, selection) => (
+                        <RouteMap
+                          activities={items}
+                          onPick={(activity) => selectActivity(activity, false)}
+                          selectedActivity={selection}
+                          onClearSelection={() => selectActivity(null)}
+                        />
+                      )}
+                    </RouteData>
+                  </Suspense>
                 </div>
                 <PersonalBest
                   activities={allExercise}

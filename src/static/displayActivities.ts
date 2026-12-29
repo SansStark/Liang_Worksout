@@ -1,5 +1,6 @@
 import { splitRoute } from './splitRoute';
 import activities from './activities.json';
+import type { Activity } from '../utils/utils';
 import { ballSportFor } from '../utils/displaySport';
 import hikeRouteSegments from './hikeRouteSegments.json';
 
@@ -10,9 +11,7 @@ const danzhouRidePolyline =
 
 const segmentsByActivity: Record<number, string[]> = hikeRouteSegments;
 
-export default activities.map((raw) => {
-  const ballSport = ballSportFor(raw.type, raw.name);
-  const activity = ballSport ? { ...raw, type: 'Ball Sports', ballSport } : raw;
+export function withRoute(activity: Activity): Activity {
   const routeSegments =
     segmentsByActivity[activity.run_id] ??
     splitRoute(activity.run_id, activity.summary_polyline);
@@ -22,4 +21,10 @@ export default activities.map((raw) => {
   return activity.run_id === 21022648957
     ? { ...activity, summary_polyline: danzhouRidePolyline }
     : activity;
+}
+
+export default (activities as Activity[]).map((raw) => {
+  const ballSport = ballSportFor(raw.type, raw.name);
+  const activity = ballSport ? { ...raw, type: 'Ball Sports', ballSport } : raw;
+  return raw.summary_polyline ? withRoute(activity) : activity;
 });

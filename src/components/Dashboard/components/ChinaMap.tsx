@@ -11,53 +11,6 @@ interface ChinaMapProps {
   selectedProvince?: string | null;
 }
 
-type GeoFeature = {
-  type: 'Feature';
-  properties: { name: string; adcode: number | string };
-  geometry: {
-    type: 'Polygon' | 'MultiPolygon';
-    coordinates: number[][][][];
-  };
-};
-
-// Simple equirectangular projection bounded to China
-const BOUNDS = { minLng: 73, maxLng: 136, minLat: 15, maxLat: 54 };
-
-function project(
-  lng: number,
-  lat: number,
-  w: number,
-  h: number
-): [number, number] {
-  const x = ((lng - BOUNDS.minLng) / (BOUNDS.maxLng - BOUNDS.minLng)) * w;
-  const y = h - ((lat - BOUNDS.minLat) / (BOUNDS.maxLat - BOUNDS.minLat)) * h;
-  return [x, y];
-}
-
-function ringToPath(ring: number[][], w: number, h: number): string {
-  return (
-    ring
-      .map(([lng, lat], i) => {
-        const [x, y] = project(lng, lat, w, h);
-        return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
-      })
-      .join(' ') + ' Z'
-  );
-}
-
-function featureToPath(feature: GeoFeature, w: number, h: number): string {
-  const { type, coordinates } = feature.geometry;
-  if (type === 'Polygon') {
-    return (coordinates as unknown as number[][][])
-      .map((r) => ringToPath(r, w, h))
-      .join(' ');
-  }
-  // MultiPolygon
-  return (coordinates as unknown as number[][][][])
-    .flatMap((poly) => poly.map((r) => ringToPath(r, w, h)))
-    .join(' ');
-}
-
 export const ChinaMap = memo(function ChinaMap({
   activities,
   filter,
@@ -66,26 +19,18 @@ export const ChinaMap = memo(function ChinaMap({
 }: ChinaMapProps) {
   const { locale } = useLocale();
   const [hoveredProvince, setHoveredProvince] = useState<string | null>(null);
-  const [features, setFeatures] = useState<GeoFeature[]>([]);
+  const [paths, setPaths] = useState<
+    { name: string; adcode: string | number; path: string }[]
+  >([]);
 
   const SVG_W = 260;
   const SVG_H = 190;
 
-  // Lazy-load GeoJSON to keep initial bundle small
   useEffect(() => {
-    import('../assets/china-provinces.json').then((mod) => {
-      setFeatures((mod.default as { features: GeoFeature[] }).features);
-    });
+    import('../assets/china-provinces.json?paths').then((mod) =>
+      setPaths(mod.default)
+    );
   }, []);
-
-  const paths = useMemo(
-    () =>
-      features.map((feature) => ({
-        ...feature.properties,
-        path: featureToPath(feature, SVG_W, SVG_H),
-      })),
-    [features]
-  );
 
   // Build province → activity count map
   const provinceCount = useMemo(() => {
@@ -148,9 +93,7 @@ export const ChinaMap = memo(function ChinaMap({
                 {visitedCount}
               </span>
               <span>
-                /{' '}
-                {features.filter((feature) => feature.properties.name).length ||
-                  34}{' '}
+                / {paths.filter((feature) => feature.name).length || 34}{' '}
                 {locale === 'zh' ? '省份' : 'provinces'}
               </span>
             </>

@@ -4,6 +4,9 @@ import react from '@vitejs/plugin-react';
 import viteTsconfigPaths from 'vite-tsconfig-paths';
 import svgr from 'vite-plugin-svgr';
 import tailwindcss from '@tailwindcss/vite';
+import { activityAssets } from './plugins/activityAssets';
+import { readFileSync } from 'node:fs';
+import { provincePaths } from './plugins/provincePaths';
 
 // The following are known larger packages or packages that can be loaded asynchronously.
 const individuallyPackages = [
@@ -27,6 +30,19 @@ const colorClassMapping: { [key: string]: string } = {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
+    activityAssets(),
+    {
+      name: 'province-paths',
+      enforce: 'pre',
+      load(id) {
+        if (!id.endsWith('/china-provinces.json?paths')) return;
+        const file = id.split('?')[0];
+        this.addWatchFile(file);
+        return JSON.stringify(
+          provincePaths(JSON.parse(readFileSync(file, 'utf8')))
+        );
+      },
+    },
     react(),
     tailwindcss(),
     viteTsconfigPaths(),
@@ -95,13 +111,14 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: (id: string) => {
-          if (id.includes('node_modules')) {
-            return 'vendors';
-            // If there will be more and more external packages referenced in the future,
-            // the following approach can be considered.
-            // const name = id.split('node_modules/')[1].split('/');
-            // return name[0] == '.pnpm' ? name[1] : name[0];
-          } else {
+          if (id.includes('commonjsHelpers')) return 'runtime';
+          if (id.includes('node_modules/mapbox-gl/')) return 'mapbox';
+          if (
+            id.includes('node_modules/react-dom/') ||
+            id.includes('node_modules/react/')
+          )
+            return 'react';
+          if (!id.includes('node_modules')) {
             for (const item of individuallyPackages) {
               if (id.includes(item)) {
                 return item;

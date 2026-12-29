@@ -5,6 +5,7 @@ import { splitRoute } from '../src/static/splitRoute';
 import * as polyline from '@mapbox/polyline';
 
 import assert from 'node:assert/strict';
+import './explore.test';
 import {
   groupSplits,
   splitLines,
@@ -1201,4 +1202,35 @@ test('map place names and native controls use the dashboard language', () => {
   }
   assert.equal(provinceLabel('山西省', 'en'), 'Shanxi');
   assert.equal(provinceLabel('陕西省', 'en'), 'Shaanxi');
+});
+
+import { splitActivities } from '../plugins/activityAssets';
+import { withRoute } from '../src/static/displayActivities';
+import { provincePaths } from '../plugins/provincePaths';
+import rawActivities from '../src/static/activities.json';
+
+test('yearly route assets restore the full data and existing display corrections', () => {
+  const { metadata, routes } = splitActivities(rawActivities);
+  assert.equal(metadata.length, displayed.length);
+  for (const [i, row] of metadata.entries()) {
+    assert.equal('summary_polyline' in row, false);
+    const line = routes.get(row.start_date_local.slice(0, 4))?.[row.run_id];
+    assert.equal(line, rawActivities[i].summary_polyline || undefined);
+    if (!line) continue;
+    const restored = withRoute({ ...row, summary_polyline: line });
+    assert.equal(restored.summary_polyline, displayed[i].summary_polyline);
+    assert.deepEqual(restored.routeSegments, displayed[i].routeSegments);
+  }
+  assert.equal(splitActivities([]).routes.size, 0);
+});
+
+test('simplified province paths preserve all named provinces and finite polygons', () => {
+  const paths = provincePaths(
+    provinceData as Parameters<typeof provincePaths>[0]
+  );
+  assert.equal(paths.filter((p) => p.name).length, 34);
+  for (const { name, path } of paths) {
+    if (name) assert.match(path, /^M.*Z$/);
+    assert.doesNotMatch(path, /NaN|Infinity/);
+  }
 });

@@ -1020,7 +1020,10 @@ const RunMap = ({
       <span className={styles.runTitle}>{title}</span>
       <FullscreenControl style={fullscreenButton} />
       <UserLocationControl key={locationControlKey} />
-      <div className={styles.mapControls}>
+      <div
+        className={styles.mapControls}
+        style={height === 380 ? { gap: 4 } : undefined}
+      >
         {!PRIVACY_MODE && (
           <LightsControl setLights={setLights} lights={lights} />
         )}

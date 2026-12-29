@@ -137,7 +137,7 @@ export function RouteMap({
         thisYear="Total"
         changeYear={() => {}}
         showYearSelector={false}
-        height={320}
+        height={380}
         timelinePosition={
           cursorPosition?.activityId === selectedActivity?.run_id
             ? cursorPosition

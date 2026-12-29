@@ -17,6 +17,7 @@ import '@/styles/index.css';
 import { withOptionalGAPageTracking } from './utils/trackRoute';
 
 const Dashboard = React.lazy(() => import('@/pages/dashboard'));
+const Explore = React.lazy(() => import('@/pages/explore'));
 
 const DashboardRedirect = ({ summary = false }: { summary?: boolean }) => {
   const { search, hash } = useLocation();
@@ -46,6 +47,20 @@ if (USE_GOOGLE_ANALYTICS) {
 
 const routes = createBrowserRouter(
   [
+    {
+      path: 'explore',
+      element: (
+        <React.Suspense
+          fallback={
+            <div role="status" className="p-8">
+              正在加载路线探索…
+            </div>
+          }
+        >
+          <Explore />
+        </React.Suspense>
+      ),
+    },
     {
       path: '/',
       element: withOptionalGAPageTracking(dashboard()),

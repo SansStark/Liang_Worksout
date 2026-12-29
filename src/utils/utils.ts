@@ -376,10 +376,16 @@ const pathForRun = (
   }
 };
 
-const pathsForRun = (run: Activity): Coordinate[][] =>
-  run.routeSegments?.map((segment) => pathForRun(run, segment)) ?? [
-    pathForRun(run),
-  ];
+const pathCache = new WeakMap<Activity, Coordinate[][]>();
+const pathsForRun = (run: Activity): Coordinate[][] => {
+  const cached = pathCache.get(run);
+  if (cached) return cached;
+  const paths = run.routeSegments?.map((segment) =>
+    pathForRun(run, segment)
+  ) ?? [pathForRun(run)];
+  pathCache.set(run, paths);
+  return paths;
+};
 
 const geoJsonForRuns = (runs: Activity[]): FeatureCollection<LineString> => ({
   type: 'FeatureCollection',
