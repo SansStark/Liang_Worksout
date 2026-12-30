@@ -1,4 +1,5 @@
 import metadata from '@/static/site-metadata';
+import { TYPE_PALETTES } from '@/utils/sportColors';
 import {
   isCycling,
   isHiking,
@@ -61,20 +62,6 @@ function toDisplayType(type: string): string {
   return Object.hasOwn(TYPE_PALETTES, type) ? type : 'Training';
 }
 
-const TYPE_PALETTES: Record<string, string[]> = {
-  'Trail Run': ['#fecaca', '#f87171', '#ef4444', '#dc2626'],
-  Run: ['#fed7aa', '#fb923c', '#f97316', '#ea580c'],
-  Ride: ['#bfdbfe', '#60a5fa', '#3b82f6', '#2563eb'],
-  Hike: ['#bbf7d0', '#4ade80', '#22c55e', '#16a34a'],
-  'Ball Sports': ['#99f6e4', '#5eead4', '#14b8a6', '#0d9488'],
-  Training: ['#fce7f3', '#f9a8d4', '#ec4899', '#db2777'],
-  Swim: ['#bae6fd', '#7dd3fc', '#0ea5e9', '#0369a1'],
-  Sail: ['#c7d2fe', '#818cf8', '#6366f1', '#4338ca'],
-  Flight: ['#ddd6fe', '#a78bfa', '#8b5cf6', '#7c3aed'],
-  RoadTrip: ['#fef3c7', '#fcd34d', '#f59e0b', '#d97706'],
-  Train: ['#cffafe', '#67e8f9', '#06b6d4', '#0891b2'],
-};
-
 // Color for single-filter modes (intensity by global max)
 function getColor(distance: number, max: number, filter: string): string {
   if (distance === 0) return 'var(--color-border)';
@@ -84,7 +71,8 @@ function getColor(distance: number, max: number, filter: string): string {
     ...TYPE_PALETTES,
     Gym: ['#cffafe', '#67e8f9', '#0891b2', '#155e75'],
   };
-  const palette = colors[filter] ?? colors.all;
+  const palette =
+    colors[filter === 'Workout' ? 'Training' : filter] ?? colors.all;
   return palette[level - 1] ?? palette[0];
 }
 

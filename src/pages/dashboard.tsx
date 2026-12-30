@@ -30,6 +30,7 @@ import {
   matchesActivityTag,
   orderActivityTypes,
   selectedSports,
+  sportStyle,
   toggleSport,
 } from '@/components/Dashboard/utils/activityTypes';
 import '@/components/Dashboard/index.css';
@@ -317,7 +318,8 @@ const DashboardContent = () => {
                           province: null,
                         })
                       }
-                      className={`rounded-full px-3 py-1 text-xs ${isSelected(type) ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-border)] text-[var(--color-muted)]'}`}
+                      style={type === 'all' ? undefined : sportStyle(type)}
+                      className={`rounded-full px-3 py-1 text-xs font-medium ${type !== 'all' ? 'sport-label' : isSelected(type) ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-border)] text-[var(--color-muted)]'}`}
                     >
                       {type === 'all'
                         ? t('all')
@@ -373,7 +375,7 @@ const DashboardContent = () => {
                 <div ref={routeSection} className="scroll-mt-28">
                   <Suspense
                     fallback={
-                      <div className="min-h-[490px]" role="status">
+                      <div className="min-h-[430px]" role="status">
                         {t('loading')}
                       </div>
                     }

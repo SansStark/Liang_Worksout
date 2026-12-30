@@ -1,3 +1,25 @@
+.fullscreenButton {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  opacity: var(--classic-map-control-opacity, 0.3);
+}
+
+.fullscreenButton:hover,
+.fullscreenButton:focus-within {
+  opacity: 1;
+}
+
+.expanded:global(.mapboxgl-map) {
+  position: fixed !important;
+  inset: 0;
+  z-index: 1000;
+  height: 100% !important;
+  width: 100% !important;
+  overscroll-behavior: none;
+}
+
 .fullscreenAction {
   display: none;
   position: absolute;
@@ -10,7 +32,7 @@
   box-shadow: 0 2px 10px rgb(0 0 0 / 20%);
 }
 
-:is(:fullscreen, :-webkit-full-screen) .fullscreenAction {
+:is(:fullscreen, :-webkit-full-screen, .expanded) .fullscreenAction {
   display: block;
 }
 
@@ -36,19 +58,20 @@
   top: 0px;
   left: 10px;
   margin: 0 auto;
-  padding-right: 70px;
+  max-width: calc(100% - var(--map-control-size) - 32px);
   background-color: var(--classic-map-toolbar, transparent);
   border-radius: 6px;
 }
 
-@media only screen and (max-width: 768px) {
-  .buttons {
-    padding-right: 10px;
-    flex-wrap: wrap;
-  }
+.cutoff {
+  color: var(--color-run-date);
+  padding: 0 4px;
+  font-size: 13px;
 }
-
 .button {
+  border: 0;
+  background: transparent;
+  font: inherit;
   display: inline-block;
   position: relative;
   cursor: pointer;
@@ -72,17 +95,20 @@
 
 .runTitle {
   height: 29px;
-  width: 710px;
+  max-width: calc(100% - 155px);
+  pointer-events: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
   position: absolute;
   bottom: 0px;
   left: 120px;
-  cursor: pointer;
   color: var(--color-primary);
 }
 
 @media only screen and (max-width: 768px) {
   .runTitle {
-    width: calc(100% - 40px);
+    max-width: calc(100% - 40px);
     left: 20px;
     font-size: 0.8rem;
     bottom: 5px;
@@ -130,7 +156,7 @@
 
 .mapControls {
   position: absolute;
-  top: 49px;
+  top: calc(var(--map-control-size) + 20px);
   right: 10px;
   z-index: 2;
   display: flex;
@@ -138,11 +164,23 @@
   gap: 10px;
 }
 
+/* Keep layer toggles clear of the zoom controls on short maps. */
+@container workout-map (max-height: 420px) {
+  .mapControls {
+    top: auto;
+    bottom: 32px;
+    right: 50%;
+    transform: translateX(50%);
+    flex-direction: row;
+    gap: 6px;
+  }
+}
+
 .userLocationMessage {
   position: absolute;
   z-index: 2;
   bottom: 80px;
-  left: 10px;
+  left: calc(var(--map-control-size) + 20px);
   right: 48px;
   display: flex;
   align-items: center;
@@ -169,22 +207,12 @@
 }
 
 .lights,
-.layerCtrl,
-.flightCtrl,
-.mapStyleCtrl,
-.mapDimensionCtrl {
+.panelTrigger {
   opacity: var(--classic-map-control-opacity, 0.3);
-  width: 29px;
-  height: 29px;
+  flex: none;
 }
 
 .mapControls :global(.mapboxgl-ctrl-group) button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 29px;
-  height: 29px;
-  padding: 0;
   background-repeat: no-repeat;
   background-position: center;
   background-size: 20px 20px;
@@ -198,51 +226,124 @@
   background-image: url("data:image/svg+xml,<svg xmlns='http%3A//www.w3.org/2000/svg' height='32px' viewBox='0 0 384 512'><style>svg%7Bfill%3A%23000000%7D<%2Fstyle><path d='M272 384c9.6-31.9 29.5-59.1 49.2-86.2l0 0c5.2-7.1 10.4-14.2 15.4-21.4c19.8-28.5 31.4-63 31.4-100.3C368 78.8 289.2 0 192 0S16 78.8 16 176c0 37.3 11.6 71.9 31.4 100.3c5 7.2 10.2 14.3 15.4 21.4l0 0c19.8 27.1 39.7 54.4 49.2 86.2H272zM192 512c44.2 0 80-35.8 80-80V416H112v16c0 44.2 35.8 80 80 80zM112 176c0 8.8-7.2 16-16 16s-16-7.2-16-16c0-61.9 50.1-112 112-112c8.8 0 16 7.2 16 16s-7.2 16-16 16c-44.2 0-80 35.8-80 80z'/><%2Fsvg>");
 }
 
-.mapStyleOriginal {
-  background-image: url("data:image/svg+xml,<svg xmlns='http%3A//www.w3.org/2000/svg' height='32px' viewBox='0 0 512 512'><style>svg%7Bfill%3A%23000000%7D<%2Fstyle><path d='M256 48C141.1 48 48 141.1 48 256s93.1 208 208 208 208-93.1 208-208S370.9 48 256 48zm0 48c11.7 0 36.8 21 55.8 68.6-17.9 2.2-36.6 3.4-55.8 3.4s-37.9-1.2-55.8-3.4C219.2 117 244.3 96 256 96zm-81.2 13.9c-9.4 15.7-17.8 34.6-24.8 56.1-22.1-5.4-42-12.6-58.9-21.1 22.1-16 50.5-28 83.7-35zm162.4 0c33.2 7 61.6 19 83.7 35-16.9 8.5-36.8 15.6-58.9 21.1-7-21.5-15.4-40.4-24.8-56.1zM80.2 192.1c21 10.3 45.6 18.7 72.9 24.8-4 18.8-6.5 38.6-7 59.1H96c4.3-31.1 15.4-60 31.2-83.9zm95.3 35c25.3 4 52.3 6.1 80.5 6.1s55.2-2.1 80.5-6.1c4.4 16.2 7.1 32.3 7.5 48.8H168c.4-16.5 3.1-32.6 7.5-48.8zm190.4-10.2c27.3-6.1 51.9-14.5 72.9-24.8 15.8 23.9 26.9 52.8 31.2 83.9h-50.1c-.5-20.5-2.9-40.3-7-59.1zM96 324h50.1c.5 20.5 2.9 40.3 7 59.1-27.3 6.1-51.9 14.5-72.9 24.8C95.4 384 106.5 355.1 96 324zm72 0h176c-.4 16.5-3.1 32.6-7.5 48.8-25.3-4-52.3-6.1-80.5-6.1s-55.2 2.1-80.5 6.1c-4.4-16.2-7.1-32.3-7.5-48.8zm251.9 0H470c-4.3 31.1-15.4 60-31.2 83.9-21-10.3-45.6-18.7-72.9-24.8 4-18.8 6.5-38.6 7-59.1zm-269.9 58c7 21.5 15.4 40.4 24.8 56.1-33.2-7-61.6-19-83.7-35 16.9-8.5 36.8-15.6 58.9-21.1zm161.8 0c22.1 5.4 42 12.6 58.9 21.1-22.1 16-50.5 28-83.7 35 9.4-15.7 17.8-34.6 24.8-56.1zM200.2 347.4c17.9-2.2 36.6-3.4 55.8-3.4s37.9 1.2 55.8 3.4C292.8 395 267.7 416 256 416s-36.8-21-55.8-68.6z'/><%2Fsvg>");
-}
-
-.mapStyleDashboard {
-  background-image: url("data:image/svg+xml,<svg xmlns='http%3A//www.w3.org/2000/svg' height='32px' viewBox='0 0 512 512'><style>svg%7Bfill%3A%23000000%7D<%2Fstyle><path d='M64 96c0-17.7 14.3-32 32-32h240.6c8.5 0 16.6 3.4 22.6 9.4l79.4 79.4c6 6 9.4 14.1 9.4 22.6V416c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V96zm64 32v64h64v-64h-64zm96 0v64h160v-16.7L336.7 128H224zm-96 96v64h256v-64H128zm0 96v64h128v-64H128zm160 0v64h96v-64h-96z'/></svg>");
-}
-
-.mapDimensionButton span {
-  color: #000;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 1;
-}
-
-.flightButton {
-  color: #000;
-}
-
-.layerCtrl {
-  flex: none;
-}
-
-.layerCtrl button {
-  color: #172033;
-}
-
-.layerCtrl:has([aria-pressed='true']) {
+.mapControls:focus-within > .lights,
+.mapControls .lights:hover,
+.panelTrigger:hover,
+.panelTrigger:focus-within,
+.panelTrigger:has([aria-expanded='true']) {
   opacity: 1;
 }
-
-.layerCtrl button[aria-pressed='true'] {
-  color: #00685f;
-  background-color: #ccfbf1;
+/* Keep SVGs centered even when Mapbox's global button styles load last. */
+.mapControls .panelTrigger > button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #162234;
 }
-
-.flightButton[aria-pressed='true'] {
-  color: #b91c1c;
-  background-color: #fee2e2;
+.mapControls .panelTrigger button[aria-expanded='true'] {
+  color: #03648c;
+  background: #dff3ff;
 }
-
-.flightButton svg {
+.controlPanel {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 10px);
+  box-sizing: border-box;
+  width: min(232px, calc(100cqw - 62px));
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--color-background, #fff);
+  color: var(--color-run-date, #162234);
+  box-shadow:
+    0 4px 20px #0003,
+    0 0 0 1px #80808038;
+  font:
+    14px/20px system-ui,
+    sans-serif;
+}
+.controlPanel strong {
   display: block;
-  width: 20px;
-  height: 20px;
+  padding: 2px 6px 6px;
+}
+.controlPanel button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.controlPanel button:hover {
+  background: #80808020;
+}
+.styleChoices {
+  display: flex;
+  background: #8080801f;
+  padding: 3px;
+  border-radius: 8px;
+  margin-bottom: 4px;
+}
+.styleChoices button {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 3px;
+  font-size: 13px;
+}
+.styleChoices button[aria-pressed='true'] {
+  background: #036b96;
+  color: white;
+  font-weight: 600;
+}
+.mapSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 6px;
+}
+.mapSwitch span {
+  background: #8592a3;
+  width: 34px;
+  border-radius: 10px;
+  padding: 3px;
+  box-sizing: border-box;
+}
+.mapSwitch span::before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+}
+.mapSwitch[aria-checked='true'] span {
+  background: #036b96;
+}
+.mapSwitch[aria-checked='true'] span::before {
+  transform: translateX(14px);
+}
+@container workout-map (max-height:420px) {
+  .controlPanel {
+    top: auto;
+    bottom: calc(100% + 8px);
+    right: 50%;
+    transform: translateX(50%);
+    width: min(232px, calc(100cqw - 16px));
+    max-height: calc(100cqh - 80px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@container workout-map (max-height: 300px) {
+  .controlPanel {
+    padding: 6px;
+  }
+  .controlPanel strong {
+    display: none;
+  }
+  .mapSwitch {
+    min-height: 36px;
+  }
 }

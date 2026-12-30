@@ -3,6 +3,7 @@ import urls from 'virtual:activity-routes';
 import { withRoute } from '@/static/displayActivities';
 import type { Activity } from '../types';
 import { useLocale } from '../hooks/useLocale';
+import { isMapRoute } from '../utils/mapRoutes';
 
 const cache = new Map<string, Record<number, string>>();
 const pending = new Map<string, Promise<void>>();
@@ -28,7 +29,9 @@ function loadYear(year: string) {
   return request;
 }
 
-const yearOf = (a: Activity) => a.start_date_local.slice(0, 4);
+// An excluded activity must neither request a year nor use already cached GPS.
+const yearOf = (a: Activity) =>
+  isMapRoute(a) ? a.start_date_local.slice(0, 4) : '';
 function hydrate(row: Activity) {
   const line = cache.get(yearOf(row))?.[row.run_id];
   if (!line) return row;
@@ -124,7 +127,7 @@ export function RouteData({
       ) : (
         <div
           role="status"
-          className="grid min-h-[490px] place-items-center rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] text-sm text-[var(--color-muted)]"
+          className="grid min-h-[430px] place-items-center rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] text-sm text-[var(--color-muted)]"
         >
           {missing && failed === years ? (
             <button

@@ -1,7 +1,13 @@
+import type { CSSProperties } from 'react';
 import { displaySport } from '@/utils/displaySport';
+import { sportColor } from '@/utils/sportColors';
 import type { Activity, SportFilter } from '../types';
 
 export type ActivityTag = 'race' | 'workout' | null;
+
+export function sportStyle(type: string, subtype?: string) {
+  return { '--sport-color': sportColor(type, subtype) } as CSSProperties;
+}
 
 export function matchesActivityTag(activity: Activity, tag: ActivityTag) {
   if (tag === 'race') return activity.is_race === true;
@@ -32,23 +38,7 @@ export function matchesActivityFilter(
   return filter === 'all' || activity.type === filter;
 }
 
-export const isRunning = (type: string): boolean =>
-  ['run', 'running', 'trailrun', 'virtualrun'].includes(
-    type.replace(/[\s_-]/g, '').toLowerCase()
-  );
-
-export const isHiking = (type: string): boolean =>
-  ['hike', 'hiking'].includes(type.replace(/[\s_-]/g, '').toLowerCase());
-
-export const isCycling = (type: string): boolean =>
-  [
-    'ride',
-    'virtualride',
-    'mountainbikeride',
-    'gravelride',
-    'ebikeride',
-    'emountainbikeride',
-  ].includes(type.replace(/[\s_-]/g, '').toLowerCase());
+export { isRunning, isHiking, isCycling } from '@/utils/displaySport';
 
 export function orderActivityTypes(types: string[]): string[] {
   const preferred = [

@@ -5,7 +5,7 @@ import Map, {
   NavigationControl,
   Source,
   type MapRef,
-} from 'react-map-gl';
+} from 'react-map-gl/mapbox';
 import { MAPBOX_TOKEN, MAP_TILE_STYLES } from '@/utils/const';
 import type { Position, Trail } from './gpx';
 import type { Selection } from './ClimbPanel';

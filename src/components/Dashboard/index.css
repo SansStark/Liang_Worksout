@@ -54,6 +54,24 @@
 .running-dashboard .activity-log-card {
   container-type: inline-size;
 }
+.running-dashboard .sport-label {
+  --sport-ink: color-mix(in srgb, var(--sport-color) 64%, black);
+  color: var(--sport-ink);
+}
+.running-dashboard.dark .sport-label {
+  --sport-ink: color-mix(in srgb, var(--sport-color) 78%, white);
+}
+.running-dashboard button.sport-label {
+  background-color: color-mix(
+    in srgb,
+    var(--sport-color) 12%,
+    var(--color-card)
+  );
+}
+.running-dashboard button.sport-label[aria-pressed='true'] {
+  color: var(--color-card);
+  background-color: var(--sport-ink);
+}
 .running-dashboard .pace-inline-strip {
   position: sticky;
   left: 0;

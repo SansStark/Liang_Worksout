@@ -33,3 +33,21 @@ export function ballSportFor(type: string): BallSport | undefined {
 export function displaySport(type: string): string {
   return isBallSport(type) ? 'Ball Sports' : type;
 }
+
+export const isRunning = (type: string): boolean =>
+  ['run', 'running', 'trailrun', 'virtualrun'].includes(
+    type.replace(/[\s_-]/g, '').toLowerCase()
+  );
+
+export const isHiking = (type: string): boolean =>
+  ['hike', 'hiking'].includes(type.replace(/[\s_-]/g, '').toLowerCase());
+
+export const isCycling = (type: string): boolean =>
+  [
+    'ride',
+    'virtualride',
+    'mountainbikeride',
+    'gravelride',
+    'ebikeride',
+    'emountainbikeride',
+  ].includes(type.replace(/[\s_-]/g, '').toLowerCase());

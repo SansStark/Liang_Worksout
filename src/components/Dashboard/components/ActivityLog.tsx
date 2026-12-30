@@ -2,7 +2,7 @@ import { Fragment, useState, useMemo, useRef } from 'react';
 import { ballSportIcon, TYPE_LABELS } from '@/utils/displaySport';
 import { summarize } from '../utils/summary';
 import type { Activity, SportFilter } from '../types';
-import type { ActivityTag } from '../utils/activityTypes';
+import { sportStyle, type ActivityTag } from '../utils/activityTypes';
 import { formatDuration } from '../hooks/useActivities';
 import {
   formatPaceOrSpeed,
@@ -441,7 +441,10 @@ export function ActivityLog({
                     {a.start_date_local.slice(0, 16).replace('T', ' ')}
                   </td>
                   <td className="py-3">
-                    <span className="text-[var(--color-muted)]">
+                    <span
+                      className="sport-label whitespace-nowrap font-medium"
+                      style={sportStyle(a.type, a.subtype)}
+                    >
                       {typeIcon(a.ballSport ?? a.type)}{' '}
                       {activityTypeLabel(a, locale)}
                     </span>

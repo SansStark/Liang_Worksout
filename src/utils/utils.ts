@@ -1,11 +1,11 @@
 import type { BallSport } from './displaySport';
+import { sportColor } from './sportColors';
 import * as mapboxPolyline from '@mapbox/polyline';
 import gcoord from 'gcoord';
 import { WebMercatorViewport } from '@math.gl/web-mercator';
 import { RPGeometry } from '@/static/run_countries';
 import { chinaCities } from '@/static/city';
 import {
-  MAIN_COLOR,
   MUNICIPALITY_CITIES_ARR,
   NEED_FIX_MAP,
   RUN_TITLES,
@@ -25,12 +25,7 @@ import {
   getMapTileVendorStyles,
   MAP_TILE_STYLE_DARK,
   getRuntimeSingleColor,
-  RUN_TRAIL_COLOR,
-  HIKING_COLOR,
-  WALKING_COLOR,
-  SWIMMING_COLOR,
   getCyclingColor,
-  getRuntimeRunColor,
 } from './const';
 import {
   FeatureCollection,
@@ -390,7 +385,7 @@ const pathsForRun = (run: Activity): Coordinate[][] => {
 const geoJsonForRuns = (runs: Activity[]): FeatureCollection<LineString> => ({
   type: 'FeatureCollection',
   features: runs.flatMap((run) => {
-    const color = colorForRun(run);
+    const color = sportColor(run.type, run.subtype);
     return pathsForRun(run).map(
       (points): Feature<LineString> => ({
         type: 'Feature',
@@ -463,48 +458,6 @@ const titleForType = (type: string): string => {
       return RUN_TITLES.WORKOUT_TITLE;
     default:
       return RUN_TITLES.RUN_TITLE;
-  }
-};
-
-const colorForRun = (run: Activity): string => {
-  // 为跑步和骑行分别准备动态颜色变量
-  const dynamicRunColor = getRuntimeRunColor();
-  const dynamicCyclingColor = getCyclingColor();
-  switch (run.type) {
-    case 'Trail Run':
-      return RUN_TRAIL_COLOR;
-    case 'Run': {
-      if (run.subtype === 'trail') {
-        return RUN_TRAIL_COLOR;
-      }
-      // 普通跑步（generic 或其他）统一用动态颜色
-      return dynamicRunColor;
-    }
-    case 'cycling':
-    case 'Ride': {
-      return dynamicCyclingColor;
-    }
-    case 'hiking':
-    case 'Hike':
-      return HIKING_COLOR;
-    case 'walking':
-    case 'Walk':
-      return WALKING_COLOR;
-    case 'swimming':
-    case 'Swim':
-      return SWIMMING_COLOR;
-    case 'RoadTrip':
-      return colorFromType('RoadTrip');
-    case 'Flight':
-      return colorFromType('Flight');
-    case 'Train':
-      return colorFromType('Train');
-    case 'Ball Sports':
-      return '#0d9488';
-    case 'Workout':
-      return colorFromType('Workout');
-    default:
-      return MAIN_COLOR;
   }
 };
 

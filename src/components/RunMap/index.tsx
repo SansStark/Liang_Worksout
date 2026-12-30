@@ -1,5 +1,6 @@
-import { useLocale } from '../Dashboard/hooks/useLocale';
+import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import { mapLanguage } from '../Dashboard/utils/mapLanguage';
+import { useRoutePicker, type RoutePicker } from './useRoutePicker';
 import MapboxLanguage from '@mapbox/mapbox-gl-language';
 import React, {
   useRef,
@@ -9,35 +10,40 @@ import React, {
   useLayoutEffect,
   useMemo,
 } from 'react';
+import type { Map as MapboxMap, StyleSpecification } from 'mapbox-gl';
 import Map, {
   Layer,
   Source,
-  FullscreenControl,
   NavigationControl,
   MapRef,
-  MapboxMap,
   Marker,
-} from 'react-map-gl';
+} from 'react-map-gl/mapbox';
 import useActivities from '@/hooks/useActivities';
 import {
-  IS_CHINESE as SHOW_REGION_OVERLAY,
+  IS_CHINESE,
   ROAD_LABEL_DISPLAY,
   MAPBOX_TOKEN,
   MAP_TILE_STYLE_DARK,
   PROVINCE_FILL_COLOR,
   COUNTRY_FILL_COLOR,
   USE_DASH_LINE,
-  LINE_OPACITY,
   MAP_HEIGHT,
   PRIVACY_MODE,
   LIGHTS_ON,
-  MAP_TILE_ACCESS_TOKEN,
 } from '@/utils/const';
+import {
+  MAP_STYLE_ORDER,
+  MAP_STYLE_PRESETS,
+  isBasemapTileFailure,
+  resolveMapStyle,
+  type MapStyleVariant,
+  MAP_LIGHT_PRESETS,
+  MAP_ROUTE_STYLES,
+} from './mapStyles';
 import {
   Coordinate,
   IViewState,
   geoJsonForMap,
-  getMapStyle,
   isTouchDevice,
   coordinateForMap,
 } from '@/utils/utils';
@@ -49,17 +55,16 @@ import { FeatureCollection } from 'geojson';
 import { RPGeometry } from '@/static/run_countries';
 import './mapbox.css';
 import LightsControl from '@/components/RunMap/LightsControl';
-import MapDimensionControl from '@/components/RunMap/MapDimensionControl';
-import MapStyleControl from '@/components/RunMap/MapStyleControl';
-import FlightControl from '@/components/RunMap/FlightControl';
+import { ControlPanel, MapSwitch } from './ControlPanel';
+import MapControlLabels from './MapControlLabels';
+import MapFullscreen from './MapFullscreen';
 import { SubwayOverlay } from './Subway';
-import LayerControl from './LayerControl';
 import UserLocationControl from '@/components/RunMap/UserLocationControl';
 import { useMapTheme, useThemeChangeCounter } from '@/hooks/useTheme';
 
-import { useRoutePicker, type RoutePicker } from './useRoutePicker';
-
 interface IRunMapProps {
+  onReady?: () => void;
+  onFailure?: () => void;
   fullscreenAction?: React.ReactNode;
   picker?: RoutePicker;
   title: string;
@@ -86,13 +91,6 @@ const MAPBOX_HILLSHADE_SOURCE_ID = 'mapbox-hillshade-dem';
 const MAPBOX_TERRAIN_SOURCE_URL = 'mapbox://mapbox.mapbox-terrain-dem-v1';
 const MAPBOX_TERRAIN_HILLSHADE_LAYER_ID = 'mapbox-terrain-hillshade';
 const MAPBOX_TERRAIN_EXAGGERATION = 1;
-const MAPBOX_TERRAIN_PITCH = 0;
-const MAPBOX_TERRAIN_BEARING = 0;
-const DISPLAY_ONLY_ROUTE_OPACITY = 0.45;
-const DISPLAY_ONLY_ROUTE_SATELLITE_OPACITY = 0.65;
-const DISPLAY_ONLY_ROUTE_CASING_OPACITY = 0.35;
-const DISPLAY_ONLY_SINGLE_ROUTE_OPACITY = 0.6;
-const DISPLAY_ONLY_SINGLE_ROUTE_SATELLITE_OPACITY = 0.72;
 
 const applyMapProjection = (
   map: MapboxMap,
@@ -175,17 +173,31 @@ const applyMapboxTerrain = (map: MapboxMap, enabled: boolean) => {
       source: MAPBOX_TERRAIN_SOURCE_ID,
       exaggeration: MAPBOX_TERRAIN_EXAGGERATION,
     });
-
-    if (map.getPitch() < MAPBOX_TERRAIN_PITCH) {
-      map.setPitch(MAPBOX_TERRAIN_PITCH);
-    }
-    if (map.getBearing() === 0) {
-      map.setBearing(MAPBOX_TERRAIN_BEARING);
-    }
   } catch (error) {
     console.warn('Error applying mapbox terrain:', error);
   }
 };
+
+function useMapPreference(key: string, fallback: boolean) {
+  const [enabled, setEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) return saved === 'true';
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+    return fallback;
+  });
+  const toggle = () => {
+    setEnabled(!enabled);
+    try {
+      localStorage.setItem(key, String(!enabled));
+    } catch {
+      // Keep the in-memory setting for this session.
+    }
+  };
+  return [enabled, toggle] as const;
+}
 
 const RunMap = ({
   fullscreenAction,
@@ -197,59 +209,34 @@ const RunMap = ({
   geoData,
   thisYear,
   animationTrigger,
+  onReady,
+  onFailure,
   height = MAP_HEIGHT,
   showYearSelector = true,
   timelinePosition = null,
 }: IRunMapProps) => {
-  const { locale } = useLocale();
-  const { language, controls } = mapLanguage(locale);
-  // Mapbox reads control translations at creation. Keep camera and layer state above the keyed Map.
-  const attachedMap = useRef<MapboxMap | null>(null);
   const { countries, provinces } = useActivities();
   const mapRef = useRef<MapRef>(null);
   const [lights, setLights] = useState(PRIVACY_MODE ? false : LIGHTS_ON);
-  const [hideFlights, setHideFlights] = useState(true);
-  const [showTracks, setShowTracks] = useState(true);
-  const [showSubway, setShowSubway] = useState(false);
-  const picking = showTracks && picker ? picker : undefined;
-  const pick = useRoutePicker(picking);
-  useEffect(() => {
-    pick.close();
-  }, [hideFlights]);
-  const visibleGeoData = useMemo(
-    () =>
-      hideFlights
-        ? {
-            ...geoData,
-            features: geoData.features.filter(
-              (feature) => feature.properties?.activityType !== 'Flight'
-            ),
-          }
-        : geoData,
-    [geoData, hideFlights]
+  const [showLabels, toggleLabels] = useMapPreference(
+    'map-show-labels',
+    ROAD_LABEL_DISPLAY
   );
-  // layers that should remain visible when lights are off
-  const keepWhenLightsOff = [
-    'route-preview',
-    'runs2-casing',
-    'runs2',
-    'display-only-routes-casing',
-    'display-only-routes',
-    'animated-run-casing',
-    'animated-run',
-  ];
+  const [showRoads, toggleRoads] = useMapPreference('map-show-roads', true);
+  const [showWorkouts, setShowWorkouts] = useState(true);
+  const [showSubway, setShowSubway] = useState(false);
+  const picking = showWorkouts ? picker : undefined;
+  const pick = useRoutePicker(picking);
   const [mapGeoData, setMapGeoData] =
     useState<FeatureCollection<RPGeometry> | null>(null);
   const [isLoadingMapData, setIsLoadingMapData] = useState(false);
-  const [mapError, setMapError] = useState(false);
-  const tileErrorCountRef = useRef(0);
-  const hasInitializedMapStyleRef = useRef(false);
-  const backgroundLayerDefaultsRef = useRef<Record<string, unknown>>({});
+  const { locale } = useLocale();
+  const { language, controls } = mapLanguage(locale);
+  const [loadedStyle, setLoadedStyle] = useState<MapboxMap['style']>();
   const [localViewState, setLocalViewState] = useState<IViewState>(viewState);
   const reportedViewStateRef = useRef(viewState);
   const applyingRouteViewRef = useRef(false);
   const [locationControlKey, setLocationControlKey] = useState(0);
-  const initGeoDataLength = geoData.features.length;
   const isBigMap = (localViewState.zoom ?? 0) <= 3;
 
   useLayoutEffect(() => {
@@ -270,23 +257,16 @@ const RunMap = ({
   }, [viewState]);
 
   // Use the map theme hook to get the current map theme
-  const currentMapTheme = useMapTheme();
+  const currentMapTheme =
+    useMapTheme() === MAP_TILE_STYLE_DARK ? 'dark' : 'light';
   const lightsOffBackgroundColor =
-    currentMapTheme === MAP_TILE_STYLE_DARK
+    currentMapTheme === 'dark'
       ? LIGHTS_OFF_DARK_BACKGROUND_COLOR
       : LIGHTS_OFF_LIGHT_BACKGROUND_COLOR;
-  const [mapStyleVariant, setMapStyleVariant] = useState<
-    'original' | 'satellite'
-  >('original');
-  const [is3dMapEnabled, setIs3dMapEnabled] = useState(false);
-  const isSatelliteMap = mapStyleVariant === 'satellite';
-  const handleMapStyleVariantChange = useCallback(
-    (variant: 'original' | 'satellite') => {
-      setMapStyleVariant(variant);
-      setIs3dMapEnabled(false);
-    },
-    []
+  const [mapStyleVariant, setMapStyleVariant] = useState<MapStyleVariant>(
+    MAP_STYLE_ORDER[0]
   );
+  const [is3dMapEnabled, setIs3dMapEnabled] = useState(false);
   // Listen for theme changes to update single run color
   const themeChangeCounter = useThemeChangeCounter();
 
@@ -296,97 +276,47 @@ const RunMap = ({
     return typeof color === 'string' ? color : '#f97316';
   }, [geoData, themeChangeCounter]);
 
-  // Generate map style based on current theme
-  const mapStyle = useMemo(() => {
-    const isDarkTheme = currentMapTheme === MAP_TILE_STYLE_DARK;
+  const isStandard = lights && mapStyleVariant === 'standard';
+  const isSatelliteMap = lights && mapStyleVariant === 'satellite';
+  const baseStyle = resolveMapStyle(mapStyleVariant, currentMapTheme);
+  const [localOnly, setLocalOnly] = useState(false);
+  const subwayLabels = !localOnly && !PRIVACY_MODE;
 
-    if (mapStyleVariant === 'satellite') {
-      return getMapStyle(
-        'mapbox',
-        'satellite-streets-v12',
-        MAP_TILE_ACCESS_TOKEN
-      );
-    }
+  // Standard's imported layers cannot be hidden individually.
+  const mapStyle = useMemo<string | StyleSpecification>(
+    () =>
+      lights
+        ? baseStyle
+        : {
+            version: 8,
+            sources: {},
+            // Station names need a glyph source even on a blank background.
+            ...(subwayLabels && {
+              glyphs: 'mapbox://fonts/mapbox/{fontstack}/{range}.pbf',
+            }),
+            layers: [
+              {
+                id: 'background',
+                type: 'background',
+                paint: { 'background-color': lightsOffBackgroundColor },
+              },
+            ],
+          },
+    [lights, baseStyle, lightsOffBackgroundColor, subwayLabels]
+  );
 
-    return getMapStyle(
-      'mapbox',
-      isDarkTheme ? 'dark-v11' : 'light-v11',
-      MAP_TILE_ACCESS_TOKEN
-    );
-  }, [currentMapTheme, mapStyleVariant]);
-
-  const handleMapError = useCallback((error: { target: MapboxMap }) => {
-    // Without a base style Mapbox cannot attach even the local route layers.
-    if (!error.target.getStyle()?.layers) {
-      error.target.setStyle({ version: 8, sources: {}, layers: [] });
-    }
-    console.warn('Map reported a non-fatal loading error:', error);
-  }, []);
-
-  const handleTileError = useCallback(() => {
-    tileErrorCountRef.current += 1;
-    if (tileErrorCountRef.current >= 10) {
-      setMapError(true);
-    }
-  }, []);
-
-  // Update map when theme changes
+  const failedTiles = useRef(0);
   useEffect(() => {
-    if (mapRef.current) {
-      const map = mapRef.current.getMap();
-
-      if (!hasInitializedMapStyleRef.current) {
-        hasInitializedMapStyleRef.current = true;
-        applyMapProjection(
-          map,
-          lights,
-          is3dMapEnabled,
-          lightsOffBackgroundColor
-        );
-        applyMapboxTerrain(map, is3dMapEnabled);
-        return;
-      }
-
-      // Save current map state before changing style
-      const currentCenter = map.getCenter();
-      const currentZoom = map.getZoom();
-      const currentBearing = map.getBearing();
-      const currentPitch = map.getPitch();
-
-      // Apply new style
-      backgroundLayerDefaultsRef.current = {};
-      map.setStyle(mapStyle);
-
-      // Create a stable handler for style.load to ensure proper cleanup
-      const handleStyleLoad = () => {
-        // Add a small delay to ensure style is fully loaded
-        setTimeout(() => {
-          try {
-            // Restore map view state
-            map.setCenter(currentCenter);
-            map.setZoom(currentZoom);
-            map.setBearing(currentBearing);
-            map.setPitch(currentPitch);
-            applyMapProjection(
-              map,
-              lights,
-              is3dMapEnabled,
-              lightsOffBackgroundColor
-            );
-
-            // Reapply layer visibility settings with current lights state
-            switchLayerVisibility(map, lights);
-            applyMapboxTerrain(map, is3dMapEnabled);
-          } catch (error) {
-            console.warn('Error applying map style changes:', error);
-          }
-        }, 100);
-      };
-
-      // Use once to automatically remove the listener after it fires
-      map.once('style.load', handleStyleLoad);
+    failedTiles.current = 0;
+  }, [mapStyle]);
+  const checkTile = (event: unknown) => {
+    if (!lights || !isBasemapTileFailure(event)) return;
+    // A valid style can still be unusable if its tile requests fail.
+    if (++failedTiles.current === 10) {
+      setLocalOnly(true);
+      setLights(false);
     }
-  }, [mapStyle]); // Keep style changes separate from terrain toggles.
+  };
 
   // animation state (single run only)
   const [animatedPoints, setAnimatedPoints] = useState<Coordinate[]>([]);
@@ -406,132 +336,185 @@ const RunMap = ({
     return filtered;
   }, [countries]);
 
-  /**
-   * Toggle visibility of map layers based on lights setting
-   * @param map - The Mapbox map instance
-   * @param lights - Whether lights are on or off
-   */
-  function syncBackgroundLayerDefaults(map: MapboxMap) {
-    const styleJson = map.getStyle();
-    styleJson.layers.forEach((it) => {
-      if (
-        it.type === 'background' &&
-        !(it.id in backgroundLayerDefaultsRef.current)
-      ) {
-        backgroundLayerDefaultsRef.current[it.id] =
-          it.paint?.['background-color'] ?? GLOBE_DARK_BACKGROUND_COLOR;
-      }
-    });
-  }
-
-  function switchLayerVisibility(map: MapboxMap, lights: boolean) {
-    const styleJson = map.getStyle();
-    syncBackgroundLayerDefaults(map);
-    styleJson.layers.forEach((it: { id: string; type?: string }) => {
-      const keepLayerVisibleWhenLightsOff =
-        it.id.startsWith('subway-') ||
-        keepWhenLightsOff.includes(it.id) ||
-        it.type === 'background';
-
-      if (it.type === 'background') {
-        const backgroundColor = lights
-          ? backgroundLayerDefaultsRef.current[it.id]
-          : lightsOffBackgroundColor;
-
-        if (backgroundColor !== undefined) {
-          map.setPaintProperty(it.id, 'background-color', backgroundColor);
-        }
-      }
-
-      if (!keepLayerVisibleWhenLightsOff) {
-        if (lights) map.setLayoutProperty(it.id, 'visibility', 'visible');
-        else map.setLayoutProperty(it.id, 'visibility', 'none');
-      }
-    });
-  }
-
-  // Apply layer visibility when lights setting changes
   useEffect(() => {
-    if (mapRef.current) {
-      const map = mapRef.current.getMap();
-      // Add a small delay to ensure map is ready
-      setTimeout(() => {
-        try {
-          applyMapProjection(
-            map,
-            lights,
-            is3dMapEnabled,
-            lightsOffBackgroundColor
-          );
-          switchLayerVisibility(map, lights);
-          applyMapboxTerrain(map, is3dMapEnabled);
-        } catch (error) {
-          console.warn('Error switching layer visibility:', error);
-        }
-      }, 50);
-    }
-  }, [lights, is3dMapEnabled, lightsOffBackgroundColor]);
+    mapRef.current?.getMap().setLanguage(language);
+  }, [language]);
 
+  // Each complete style load replaces the base layers and terrain sources.
+  const onStyleLoad = useCallback(() => {
+    setLoadedStyle(mapRef.current?.getMap().style);
+  }, []);
+  // Fall back to the existing local style when the remote style never arrives.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    // A style switch may fail even after the initial basemap was ready.
+    if (
+      !mounted ||
+      !lights ||
+      (loadedStyle && loadedStyle === mapRef.current?.getMap().style)
+    )
+      return;
+    const timer = setTimeout(() => {
+      setLocalOnly(true);
+      setLights(false);
+    }, 12000);
+    return () => clearTimeout(timer);
+  }, [mounted, lights, loadedStyle, mapStyle]);
   const mapRefCallback = useCallback(
-    (ref: MapRef) => {
-      if (ref !== null) {
+    (ref: MapRef | null) => {
+      mapRef.current?.getMap().off('style.load', onStyleLoad);
+      mapRef.current = ref;
+      setMounted(!!ref);
+      if (ref) {
         const map = ref.getMap();
-        if (attachedMap.current !== map) {
-          attachedMap.current = map;
-          mapRef.current = null;
-          backgroundLayerDefaultsRef.current = {};
-          map.addControl(new MapboxLanguage({ defaultLanguage: language }));
-          map.on('data', (event) => {
-            if (
-              attachedMap.current !== map ||
-              event.dataType !== 'style' ||
-              mapRef.current
-            ) {
-              return;
-            }
-            if (!ROAD_LABEL_DISPLAY) {
-              const layers = map.getStyle().layers;
-              const labelLayerNames = layers
-                .filter(
-                  (layer: any) =>
-                    !layer.id.startsWith('subway-') &&
-                    (layer.type === 'symbol' || layer.type === 'composite') &&
-                    layer.layout.text_field !== null
-                )
-                .map((layer: any) => layer.id);
-              labelLayerNames.forEach((layerId) => {
-                map.removeLayer(layerId);
-              });
-            }
-            mapRef.current = ref;
-            applyMapProjection(
-              map,
-              lights,
-              is3dMapEnabled,
-              lightsOffBackgroundColor
-            );
-            switchLayerVisibility(map, lights);
-            applyMapboxTerrain(map, is3dMapEnabled);
-          });
-        }
-      }
-      if (mapRef.current) {
-        const map = mapRef.current.getMap();
-        applyMapProjection(
-          map,
-          lights,
-          is3dMapEnabled,
-          lightsOffBackgroundColor
-        );
-        switchLayerVisibility(map, lights);
-        applyMapboxTerrain(map, is3dMapEnabled);
+        map.on('style.load', onStyleLoad);
+        if (map.isStyleLoaded()) onStyleLoad();
       }
     },
-    [language, lights, is3dMapEnabled, lightsOffBackgroundColor]
+    [onStyleLoad]
   );
 
+  useLayoutEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!loadedStyle || !map || map.style !== loadedStyle) return;
+    if (!lights) return;
+    const style = map.getStyle();
+    if (mapStyleVariant !== 'classic') {
+      if (!style.imports?.some((item) => item.id === 'basemap')) return;
+      map.setConfigProperty(
+        'basemap',
+        'lightPreset',
+        MAP_LIGHT_PRESETS[currentMapTheme]
+      );
+      if (mapStyleVariant === 'standard') {
+        map.setConfigProperty('basemap', 'theme', 'default');
+      }
+      for (const key of [
+        'showPlaceLabels',
+        'showPointOfInterestLabels',
+        'showTransitLabels',
+      ]) {
+        map.setConfigProperty('basemap', key, showLabels);
+      }
+      map.setConfigProperty(
+        'basemap',
+        'showRoadLabels',
+        showLabels && showRoads
+      );
+      return;
+    }
+    if (!showLabels) return;
+    // Translate only the basemap labels, without replacing the style again.
+    const translated: typeof style = new MapboxLanguage({}).setLanguage(
+      style,
+      locale === 'zh' ? 'zh-Hans' : 'en'
+    );
+    for (const layer of translated.layers) {
+      if (
+        layer.type === 'symbol' &&
+        layer.layout?.['text-field'] &&
+        !layer.id.startsWith('subway-')
+      ) {
+        map.setLayoutProperty(
+          layer.id,
+          'text-field',
+          layer.layout['text-field']
+        );
+      }
+    }
+  }, [
+    loadedStyle,
+    locale,
+    lights,
+    mapStyleVariant,
+    currentMapTheme,
+    showLabels,
+    showRoads,
+  ]);
+
+  useLayoutEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!lights || !loadedStyle || !map || map.style !== loadedStyle) return;
+    if (mapStyleVariant !== 'classic') {
+      if (showRoads) return;
+      const schema = map.getSchema('basemap');
+      if (!schema) return;
+      // Standard has separate road colors, Satellite has an overlay switch.
+      const overrides: Record<string, boolean | string> = {
+        showPedestrianRoads: false,
+        ...('showRoadsAndTransit' in schema
+          ? { showRoadsAndTransit: false }
+          : {
+              showHdRoads: false,
+              colorMotorways: 'transparent',
+              colorTrunks: 'transparent',
+              // Standard subtracts 0.2 from the road alpha for lane outlines.
+              // Blend into the land color without generating an invalid HSLA.
+              colorRoads:
+                currentMapTheme === 'dark'
+                  ? 'rgba(30, 36, 43, 0.2)'
+                  : 'rgba(237, 235, 230, 0.2)',
+            }),
+      };
+      const restore = new globalThis.Map<string, unknown>();
+      for (const [key, value] of Object.entries(overrides)) {
+        if (!(key in schema)) continue;
+        restore.set(key, map.getConfigProperty('basemap', key));
+        map.setConfigProperty('basemap', key, value);
+      }
+      return () => {
+        if (map.style !== loadedStyle) return;
+        restore.forEach((value, key) =>
+          map.setConfigProperty('basemap', key, value)
+        );
+      };
+    }
+
+    if (showLabels && showRoads) return;
+    const hidden = map.getStyle().layers.filter((layer) => {
+      if (layer.id.startsWith('subway-') || layer.layout?.visibility === 'none')
+        return false;
+      if (
+        !showLabels &&
+        layer.type === 'symbol' &&
+        layer.layout?.['text-field']
+      )
+        return true;
+      return (
+        !showRoads &&
+        'source-layer' in layer &&
+        layer['source-layer'] === 'road' &&
+        !layer.id.endsWith('-rail')
+      );
+    });
+    for (const layer of hidden)
+      map.setLayoutProperty(layer.id, 'visibility', 'none');
+    return () => {
+      if (map.style !== loadedStyle) return;
+      for (const layer of hidden) {
+        if (map.getLayer(layer.id))
+          map.setLayoutProperty(layer.id, 'visibility', 'visible');
+      }
+    };
+  }, [
+    loadedStyle,
+    lights,
+    mapStyleVariant,
+    showLabels,
+    showRoads,
+    currentMapTheme,
+  ]);
+
+  useLayoutEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!loadedStyle || !map || map.style !== loadedStyle) return;
+    applyMapProjection(map, lights, is3dMapEnabled, lightsOffBackgroundColor);
+
+    applyMapboxTerrain(map, lights && is3dMapEnabled);
+  }, [loadedStyle, lights, is3dMapEnabled, lightsOffBackgroundColor]);
+
   useEffect(() => {
-    if (isBigMap && SHOW_REGION_OVERLAY && !mapGeoData && !isLoadingMapData) {
+    if (lights && isBigMap && IS_CHINESE && !mapGeoData && !isLoadingMapData) {
       setIsLoadingMapData(true);
       geoJsonForMap()
         .then((data) => {
@@ -539,38 +522,27 @@ const RunMap = ({
           setIsLoadingMapData(false);
         })
         .catch(() => {
+          setMapGeoData({ type: 'FeatureCollection', features: [] });
           setIsLoadingMapData(false);
         });
     }
-  }, [isBigMap, SHOW_REGION_OVERLAY, mapGeoData, isLoadingMapData]);
+  }, [lights, isBigMap, mapGeoData, isLoadingMapData]);
 
   const combinedGeoData = useMemo(() => {
-    if (!showTracks)
-      return { type: 'FeatureCollection' as const, features: [] };
-    if (isBigMap && SHOW_REGION_OVERLAY && mapGeoData) {
-      // Show boundary and line together, combine geoData(only when not combine yet)
-      if (geoData.features.length === initGeoDataLength) {
-        return {
-          type: 'FeatureCollection' as const,
-          features: visibleGeoData.features.concat(mapGeoData.features),
-        };
-      }
-    }
-    return visibleGeoData;
-  }, [
-    showTracks,
-    geoData,
-    visibleGeoData,
-    initGeoDataLength,
-    isBigMap,
-    mapGeoData,
-  ]);
+    const routes = showWorkouts ? geoData.features : [];
+    return {
+      type: 'FeatureCollection' as const,
+      features:
+        isBigMap && lights && mapGeoData
+          ? routes.concat(mapGeoData.features)
+          : routes,
+    };
+  }, [geoData, showWorkouts, lights, isBigMap, mapGeoData]);
 
   // Memoize expensive calculations
   const {
     isSingleRun,
     isSingleDisplayOnly,
-    isSingleFlight,
     startLon,
     startLat,
     endLon,
@@ -578,7 +550,7 @@ const RunMap = ({
   } = useMemo(() => {
     const isSingle =
       geoData.features.length === 1 &&
-      geoData.features[0].geometry.coordinates.length;
+      geoData.features[0].geometry.coordinates.length >= 2;
     const singleFeature = isSingle ? geoData.features[0] : null;
     const singleActivityType = singleFeature?.properties?.activityType;
 
@@ -595,9 +567,7 @@ const RunMap = ({
 
     return {
       isSingleRun: isSingle,
-      isSingleFlight: singleActivityType === 'Flight',
-      isSingleDisplayOnly:
-        singleActivityType === 'Flight' || singleActivityType === 'Train',
+      isSingleDisplayOnly: singleActivityType === 'Train',
       startLon,
       startLat,
       endLon,
@@ -605,19 +575,25 @@ const RunMap = ({
     };
   }, [geoData]);
 
-  const isSingleRouteVisible =
-    showTracks && isSingleRun && !(hideFlights && isSingleFlight);
+  const isSingleRouteVisible = isSingleRun && showWorkouts;
 
   const dash = useMemo(() => {
     return USE_DASH_LINE && !isSingleRun && !isBigMap ? [2, 2] : [2, 0];
   }, [isSingleRun, isBigMap]);
 
-  const displayOnlyRouteOpacity = isSatelliteMap
-    ? DISPLAY_ONLY_ROUTE_SATELLITE_OPACITY
-    : DISPLAY_ONLY_ROUTE_OPACITY;
-
-  const displayOnlyRouteCasingOpacity = isSatelliteMap
-    ? DISPLAY_ONLY_ROUTE_CASING_OPACITY
+  const route = isSatelliteMap
+    ? MAP_ROUTE_STYLES.satellite
+    : isStandard
+      ? MAP_ROUTE_STYLES.standard
+      : MAP_ROUTE_STYLES.classic;
+  const useOverviewWidth = isBigMap && lights;
+  const lineWidth = useOverviewWidth ? route.overviewWidth : route.width;
+  const workoutLineWidth =
+    useOverviewWidth && route === MAP_ROUTE_STYLES.classic
+      ? MAP_ROUTE_STYLES.classic.workoutOverviewWidth
+      : lineWidth;
+  const outlineWidth = route.outlineWidth
+    ? lineWidth + 2 * route.outlineWidth
     : 0;
 
   const onMove = useCallback(({ viewState }: { viewState: IViewState }) => {
@@ -638,6 +614,7 @@ const RunMap = ({
     () => ({
       width: '100%',
       height,
+      container: 'workout-map / size',
       backgroundColor: lights
         ? GLOBE_DARK_BACKGROUND_COLOR
         : lightsOffBackgroundColor,
@@ -645,26 +622,6 @@ const RunMap = ({
     }),
     [lights, height, lightsOffBackgroundColor]
   );
-
-  const fullscreenButton: React.CSSProperties = useMemo(
-    () => ({
-      margin: '10px 10px 0 0',
-      opacity: 'var(--classic-map-control-opacity, 0.3)',
-    }),
-    []
-  );
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      if (mapRef.current) {
-        mapRef.current.getMap().resize();
-      }
-    };
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-    };
-  }, []);
 
   // start route animation using RouteAnimator
   const startRouteAnimation = useCallback(() => {
@@ -726,11 +683,11 @@ const RunMap = ({
   return (
     <Map
       {...localViewState}
-      projection={{ name: 'globe' }}
-      key={locale}
-      locale={controls}
+      styleDiffing={false}
+      projection={{ name: is3dMapEnabled ? 'mercator' : 'globe' }}
       onMove={onMove}
       onMoveEnd={onMoveEnd}
+      locale={controls}
       onClick={picking ? pick.click : handleMapClick}
       onMouseMove={picking ? pick.hover : undefined}
       onMouseLeave={pick.leave}
@@ -738,30 +695,39 @@ const RunMap = ({
       onMoveStart={pick.close}
       cursor={pick.activeId ? 'pointer' : undefined}
       style={style}
+      language={language}
       mapStyle={mapStyle}
       ref={mapRefCallback}
       cooperativeGestures={isTouchDevice()}
       mapboxAccessToken={MAPBOX_TOKEN}
-      onError={handleMapError}
-      onData={(event) => {
-        if ((event as any).tile?.state === 'errored') {
-          handleTileError();
-        }
+      onLoad={onReady}
+      onSourceData={(event) => {
+        // Basemap tiles can still be pending while local routes are drawable.
+        if (event.sourceId === 'data' && event.isSourceLoaded) onReady?.();
+      }}
+      onData={checkTile}
+      onError={(event) => {
+        if (!event.target) onFailure?.();
+        else checkTile(event);
       }}
     >
       {pick.panel}
       {fullscreenAction && (
         <div className={styles.fullscreenAction}>{fullscreenAction}</div>
       )}
-      {mapError && (
+      {localOnly && !lights && (
         <div className={styles.mapErrorNotification}>
-          <span>
+          <button
+            type="button"
+            onClick={() => {
+              setLoadedStyle(undefined);
+              setLocalOnly(false);
+              setLights(true);
+            }}
+          >
             {locale === 'zh'
-              ? '部分地图瓦片加载失败，请刷新页面。'
-              : 'Some map tiles are unavailable. Try refreshing the page.'}
-          </span>
-          <button type="button" onClick={() => window.location.reload()}>
-            {locale === 'zh' ? '刷新' : 'Reload'}
+              ? '仅显示轨迹 · 重试底图'
+              : 'Routes only · Retry basemap'}
           </button>
         </div>
       )}
@@ -770,6 +736,7 @@ const RunMap = ({
       )}
       <Source id="data" type="geojson" data={combinedGeoData}>
         <Layer
+          layout={{ visibility: lights ? 'visible' : 'none' }}
           id="province"
           type="fill"
           paint={{
@@ -779,6 +746,7 @@ const RunMap = ({
           filter={filterProvinces}
         />
         <Layer
+          layout={{ visibility: lights ? 'visible' : 'none' }}
           id="countries"
           type="fill"
           paint={{
@@ -794,15 +762,14 @@ const RunMap = ({
           filter={[
             'all',
             ['==', ['geometry-type'], 'LineString'],
-            ['!=', ['get', 'activityType'], 'Flight'],
             ['!=', ['get', 'activityType'], 'Train'],
           ]}
           paint={{
             'line-color': '#0f172a',
-            'line-width': isSatelliteMap ? (isBigMap && lights ? 3.5 : 4.5) : 0,
+            'line-width': outlineWidth,
             'line-dasharray': dash,
-            'line-opacity': isSatelliteMap ? 0.82 : 0,
-            'line-blur': isSatelliteMap ? 0.6 : 0,
+            'line-opacity': route.outlineOpacity,
+            'line-blur': route.outlineWidth ? 0.6 : 0,
           }}
           layout={{
             'line-join': 'round',
@@ -815,25 +782,19 @@ const RunMap = ({
           filter={[
             'all',
             ['==', ['geometry-type'], 'LineString'],
-            ['!=', ['get', 'activityType'], 'Flight'],
             ['!=', ['get', 'activityType'], 'Train'],
           ]}
           paint={{
             'line-color': ['get', 'color'],
-            'line-width': isSatelliteMap
-              ? isBigMap && lights
-                ? 2
-                : 3
-              : isBigMap && lights
-                ? 1
-                : 2,
+            'line-emissive-strength': 1,
+            'line-width': workoutLineWidth,
             'line-dasharray': dash,
             'line-opacity': pick.activeId
               ? 0.32
-              : isSatelliteMap || isSingleRun || isBigMap || !lights
+              : isSingleRun || isBigMap || !lights
                 ? 1
-                : LINE_OPACITY,
-            'line-blur': isSatelliteMap ? 0.2 : 1,
+                : route.opacity,
+            'line-blur': route.blur,
           }}
           layout={{
             'line-join': 'round',
@@ -846,14 +807,14 @@ const RunMap = ({
           filter={[
             'all',
             ['==', ['geometry-type'], 'LineString'],
-            ['in', ['get', 'activityType'], ['literal', ['Flight', 'Train']]],
+            ['==', ['get', 'activityType'], 'Train'],
           ]}
           paint={{
             'line-color': '#0f172a',
-            'line-width': isSatelliteMap ? (isBigMap && lights ? 3.5 : 4.5) : 0,
+            'line-width': outlineWidth,
             'line-dasharray': [2, 2],
-            'line-opacity': displayOnlyRouteCasingOpacity,
-            'line-blur': isSatelliteMap ? 0.6 : 0,
+            'line-opacity': route.transitOutlineOpacity,
+            'line-blur': route.outlineWidth ? 0.6 : 0,
           }}
           layout={{
             'line-join': 'round',
@@ -866,20 +827,15 @@ const RunMap = ({
           filter={[
             'all',
             ['==', ['geometry-type'], 'LineString'],
-            ['in', ['get', 'activityType'], ['literal', ['Flight', 'Train']]],
+            ['==', ['get', 'activityType'], 'Train'],
           ]}
           paint={{
             'line-color': ['get', 'color'],
-            'line-width': isSatelliteMap
-              ? isBigMap && lights
-                ? 2
-                : 3
-              : isBigMap && lights
-                ? 1
-                : 2,
+            'line-emissive-strength': 1,
+            'line-width': lineWidth,
             'line-dasharray': [2, 2],
-            'line-opacity': pick.activeId ? 0.32 : displayOnlyRouteOpacity,
-            'line-blur': isSatelliteMap ? 0.2 : 1,
+            'line-opacity': pick.activeId ? 0.32 : route.transitOpacity,
+            'line-blur': route.blur,
           }}
           layout={{
             'line-join': 'round',
@@ -890,10 +846,22 @@ const RunMap = ({
           id="route-preview"
           type="line"
           filter={['==', ['get', 'runId'], pick.activeId ?? -1]}
-          paint={{ 'line-color': '#ffb020', 'line-width': 5 }}
+          paint={{
+            'line-color': '#ffb020',
+            'line-width': 5,
+            'line-emissive-strength': 1,
+          }}
           layout={{ 'line-join': 'round', 'line-cap': 'round' }}
         />
       </Source>
+      {showSubway && (
+        <SubwayOverlay
+          zoom={localViewState.zoom ?? 0}
+          standard={isStandard}
+          dark={currentMapTheme === 'dark'}
+          labels={subwayLabels}
+        />
+      )}
       {isSingleRouteVisible && animatedPoints.length > 0 && (
         <Source
           id="animated-run"
@@ -917,14 +885,12 @@ const RunMap = ({
             type="line"
             paint={{
               'line-color': '#0f172a',
-              'line-width': isSatelliteMap ? 5 : 5,
+              'line-width': route.animatedWidth + 2 * route.outlineWidth,
               'line-dasharray': isSingleDisplayOnly ? [2, 2] : [2, 0],
-              'line-opacity': isSatelliteMap
-                ? isSingleDisplayOnly
-                  ? DISPLAY_ONLY_ROUTE_CASING_OPACITY
-                  : 0.88
-                : 0,
-              'line-blur': isSatelliteMap ? 0.6 : 0,
+              'line-opacity': isSingleDisplayOnly
+                ? route.transitOutlineOpacity
+                : route.animatedOutlineOpacity,
+              'line-blur': route.outlineWidth ? 0.6 : 0,
             }}
             layout={{
               'line-join': 'round',
@@ -936,12 +902,11 @@ const RunMap = ({
             type="line"
             paint={{
               'line-color': ['get', 'color'],
-              'line-width': isSatelliteMap ? 3.5 : 3,
+              'line-emissive-strength': 1,
+              'line-width': route.animatedWidth,
               'line-dasharray': isSingleDisplayOnly ? [2, 2] : [2, 0],
               'line-opacity': isSingleDisplayOnly
-                ? isSatelliteMap
-                  ? DISPLAY_ONLY_SINGLE_ROUTE_SATELLITE_OPACITY
-                  : DISPLAY_ONLY_SINGLE_ROUTE_OPACITY
+                ? route.animatedTransitOpacity
                 : 1,
             }}
             layout={{
@@ -959,7 +924,9 @@ const RunMap = ({
           endLon={endLon}
         />
       )}
-      {timelinePosition?.lines?.length && isSingleRouteVisible ? (
+      {timelinePosition?.lines?.length &&
+      showWorkouts &&
+      geoData.features.length > 0 ? (
         <Source
           id="race-split"
           type="geojson"
@@ -988,73 +955,97 @@ const RunMap = ({
           />
         </Source>
       ) : null}
-      {timelinePosition?.coordinate && isSingleRouteVisible && (
-        <Marker
-          longitude={coordinateForMap(timelinePosition.coordinate)[0]}
-          latitude={coordinateForMap(timelinePosition.coordinate)[1]}
-          anchor="center"
-        >
-          <div
-            role="img"
-            aria-label={
-              locale === 'zh'
-                ? '当前光标对应的轨迹位置'
-                : 'Route position at cursor'
-            }
-            data-timeline-route-marker="true"
-            data-longitude={timelinePosition.coordinate[0]}
-            data-latitude={timelinePosition.coordinate[1]}
-            style={{
-              width: 14,
-              height: 14,
-              borderRadius: '50%',
-              background: '#ffcc00',
-              border: '3px solid #fff',
-              boxShadow: '0 0 0 2px rgba(0,0,0,.65)',
-              pointerEvents: 'none',
-            }}
-          />
-        </Marker>
-      )}
-      {showSubway && <SubwayOverlay zoom={localViewState.zoom ?? 0} />}
-      <span className={styles.runTitle}>{title}</span>
-      <FullscreenControl style={fullscreenButton} />
+      {timelinePosition?.coordinate &&
+        showWorkouts &&
+        geoData.features.length > 0 && (
+          <Marker
+            longitude={coordinateForMap(timelinePosition.coordinate)[0]}
+            latitude={coordinateForMap(timelinePosition.coordinate)[1]}
+            anchor="center"
+          >
+            <div
+              role="img"
+              aria-label={
+                locale === 'zh'
+                  ? '当前光标对应的轨迹位置'
+                  : 'Route position at cursor'
+              }
+              data-timeline-route-marker="true"
+              data-longitude={timelinePosition.coordinate[0]}
+              data-latitude={timelinePosition.coordinate[1]}
+              style={{
+                width: 14,
+                height: 14,
+                borderRadius: '50%',
+                background: '#ffcc00',
+                border: '3px solid #fff',
+                boxShadow: '0 0 0 2px rgba(0,0,0,.65)',
+                pointerEvents: 'none',
+              }}
+            />
+          </Marker>
+        )}
+      {showWorkouts && <span className={styles.runTitle}>{title}</span>}
+      <MapFullscreen />
+      <MapControlLabels />
       <UserLocationControl key={locationControlKey} />
-      <div
-        className={styles.mapControls}
-        style={height === 380 ? { gap: 4 } : undefined}
-      >
+      <div className={styles.mapControls}>
         {!PRIVACY_MODE && (
-          <LightsControl setLights={setLights} lights={lights} />
-        )}
-        <FlightControl
-          hideFlights={hideFlights}
-          setHideFlights={setHideFlights}
-        />
-        {!PRIVACY_MODE && (
-          <LayerControl
-            layer="subway"
-            enabled={showSubway}
-            onToggle={() => setShowSubway((value) => !value)}
+          <LightsControl
+            setLights={(enabled) => {
+              setLocalOnly(false);
+              setLights(enabled);
+            }}
+            lights={lights}
           />
         )}
         {!PRIVACY_MODE && lights && (
-          <MapStyleControl
-            mapStyleVariant={mapStyleVariant}
-            setMapStyleVariant={handleMapStyleVariantChange}
-          />
+          <ControlPanel
+            kind="basemap"
+            label={locale === 'zh' ? '底图' : 'Basemap'}
+          >
+            <div className={styles.styleChoices}>
+              {MAP_STYLE_ORDER.map((variant) => (
+                <button
+                  type="button"
+                  key={variant}
+                  title={MAP_STYLE_PRESETS[variant].label[locale]}
+                  aria-pressed={mapStyleVariant === variant}
+                  onClick={() => setMapStyleVariant(variant)}
+                >
+                  {MAP_STYLE_PRESETS[variant].shortLabel[locale]}
+                </button>
+              ))}
+            </div>
+            <MapSwitch
+              label={locale === 'zh' ? '底图文字' : 'Map labels'}
+              checked={showLabels}
+              onToggle={toggleLabels}
+            />
+            <MapSwitch
+              label={locale === 'zh' ? '路网' : 'Road network'}
+              checked={showRoads}
+              onToggle={toggleRoads}
+            />
+            <MapSwitch
+              label={locale === 'zh' ? '3D 地图' : '3D map'}
+              checked={is3dMapEnabled}
+              onToggle={() => setIs3dMapEnabled((v) => !v)}
+            />
+          </ControlPanel>
         )}
-        {!PRIVACY_MODE && lights && (
-          <MapDimensionControl
-            is3dMapEnabled={is3dMapEnabled}
-            setIs3dMapEnabled={setIs3dMapEnabled}
+        <ControlPanel kind="layers" label={locale === 'zh' ? '图层' : 'Layers'}>
+          <MapSwitch
+            label={locale === 'zh' ? '运动轨迹' : 'Workout routes'}
+            checked={showWorkouts}
+            onToggle={() => setShowWorkouts((v) => !v)}
           />
-        )}
-        <LayerControl
-          layer="tracks"
-          enabled={showTracks}
-          onToggle={() => setShowTracks((value) => !value)}
-        />
+          <MapSwitch
+            label={locale === 'zh' ? '地铁线路图' : 'Subway maps'}
+            checked={showSubway}
+            onToggle={() => setShowSubway((v) => !v)}
+          />
+        </ControlPanel>
       </div>
       <NavigationControl
         showCompass={false}

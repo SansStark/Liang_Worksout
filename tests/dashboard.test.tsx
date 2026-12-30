@@ -1,4 +1,12 @@
 import { routeCandidates } from '../src/components/RunMap/routeCandidates';
+import { mapRoutes } from '../src/components/Dashboard/utils/mapRoutes';
+import {
+  MAP_STYLE_ORDER,
+  isBasemapTileFailure,
+  resolveMapStyle,
+} from '../src/components/RunMap/mapStyles';
+import { previewLine } from '../src/utils/previewLine';
+import { geoJsonForRuns, getBoundsForGeoData } from '../src/utils/utils';
 import displayed from '../src/static/displayActivities';
 import breaks from '../src/static/routeBreaks.json';
 import { splitRoute } from '../src/static/splitRoute';
@@ -512,6 +520,143 @@ const activity = (extra: Partial<Activity> = {}): Activity => ({
   elevation_gain: 0,
   streak: 1,
   ...extra,
+});
+
+test('the map excludes flights before fitting, picking and previewing routes', () => {
+  const flight = activity({
+    run_id: 7,
+    type: 'Flight',
+    summary_polyline: polyline.encode([
+      [40, 10],
+      [50, 12],
+    ]),
+  });
+  const run = activity({
+    run_id: 8,
+    summary_polyline: polyline.encode([
+      [10, 20],
+      [11, 21],
+    ]),
+  });
+  const train = activity({ run_id: 9, type: 'Train' });
+  const trip = activity({ run_id: 10, type: 'RoadTrip' });
+  const all = [flight, run, train, trip];
+  const visible = mapRoutes(all);
+  assert.deepEqual(visible, [run, train, trip]);
+  assert.deepEqual(mapRoutes(all, flight), []);
+  assert.deepEqual(mapRoutes(all, run), [run]);
+  assert.deepEqual(mapRoutes([flight]), []);
+  assert.equal(all.length, 4);
+  const byId = new Map(visible.map((a) => [a.run_id, a]));
+  assert.deepEqual(routeCandidates([7, 8, 8], byId), [run]);
+  const data = geoJsonForRuns(mapRoutes([flight, run]));
+  assert.deepEqual(
+    getBoundsForGeoData(data),
+    getBoundsForGeoData(geoJsonForRuns([run]))
+  );
+  assert.equal(previewLine(geoJsonForRuns([])), null);
+  assert.equal(previewLine(geoJsonForRuns([activity()])), null);
+  assert.equal(previewLine(geoJsonForRuns(mapRoutes([flight]))), null);
+  const excluded = {
+    ...data.features[0],
+    properties: { runId: 7, activityType: 'Flight' },
+  };
+  assert.equal(previewLine({ ...data, features: [excluded] }), null);
+});
+
+test('activity type labels and routes share sport colors', () => {
+  for (const [type, expected] of Object.entries({
+    'Trail Run': '#ef4444',
+    TrailRun: '#ef4444',
+    Run: '#f97316',
+    Ride: '#3b82f6',
+    GravelRide: '#3b82f6',
+    Hike: '#22c55e',
+    Workout: '#ec4899',
+    'Ball Sports': '#14b8a6',
+    Swim: '#0ea5e9',
+    Sail: '#6366f1',
+  })) {
+    const item = activity({
+      type,
+      summary_polyline: polyline.encode([
+        [10, 20],
+        [11, 21],
+      ]),
+    });
+    assert.equal(previewLine(geoJsonForRuns([item]))?.color, expected, type);
+    const html = renderToStaticMarkup(
+      <ActivityLog
+        activities={[item]}
+        years={[2026]}
+        year={null}
+        setYear={() => {}}
+      />
+    );
+    assert.ok(html.includes('--sport-color:' + expected), type);
+  }
+  const trail = activity({ type: 'Run', subtype: 'trail' });
+  assert.equal(
+    geoJsonForRuns([trail]).features[0].properties?.color,
+    '#ef4444'
+  );
+});
+
+test('the map preview keeps GPS gaps and uses the latest route color', () => {
+  const trail = activity({
+    type: 'Trail Run',
+    routeSegments: [
+      polyline.encode([
+        [10, 20],
+        [11, 21],
+      ]),
+      polyline.encode([
+        [11, 23],
+        [10, 24],
+      ]),
+    ],
+  });
+  const ride = activity({
+    run_id: 2,
+    type: 'Ride',
+    summary_polyline: polyline.encode([
+      [20, 10],
+      [20, 12],
+    ]),
+  });
+  const data = geoJsonForRuns([trail, ride]);
+  const preview = previewLine(data);
+  assert.equal(preview?.color, '#ef4444');
+  assert.deepEqual(
+    preview?.paths.map((path) => path.split(' ').length),
+    [2, 2]
+  );
+  assert.equal(previewLine(geoJsonForRuns([ride]))?.color, '#3b82f6');
+  assert.equal(new Set(data.features.map((f) => f.properties?.runId)).size, 2);
+});
+
+test('only errors from remote basemap tiles trigger the local fallback', () => {
+  const tile = { state: 'errored' };
+  for (const type of ['vector', 'raster']) {
+    assert.ok(isBasemapTileFailure({ tile, source: { type } }));
+    assert.ok(!isBasemapTileFailure({ source: { type } }));
+  }
+  for (const type of ['geojson', 'raster-dem']) {
+    assert.ok(!isBasemapTileFailure({ tile, source: { type } }));
+  }
+});
+
+test('classic follows the page theme and both Standard styles use imports', () => {
+  assert.deepEqual(MAP_STYLE_ORDER, ['classic', 'standard', 'satellite']);
+  for (const mode of ['light', 'dark'] as const) {
+    const prefix = 'mapbox://styles/mapbox/';
+    assert.equal(resolveMapStyle('classic', mode), prefix + mode + '-v11');
+    assert.equal(resolveMapStyle('standard', mode), prefix + 'standard');
+    assert.equal(
+      resolveMapStyle('satellite', mode),
+      prefix + 'standard-satellite'
+    );
+  }
 });
 
 test('PB uses official elapsed-time efforts inside longer runs, not total moving time or short runs', () => {

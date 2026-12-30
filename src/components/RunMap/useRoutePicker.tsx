@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { MapLayerMouseEvent } from 'react-map-gl';
+import type { MapMouseEvent } from 'react-map-gl/mapbox';
 import {
   type Activity,
   formatPaceOrSpeed,
@@ -61,7 +61,7 @@ export function useRoutePicker(picker?: RoutePicker) {
     return () => window.removeEventListener('keydown', dismiss);
   }, [preview?.pinned]);
 
-  function pick(event: MapLayerMouseEvent, click: boolean) {
+  function pick(event: MapMouseEvent, click: boolean) {
     if (!picker) return;
     const {
       target: map,
@@ -108,7 +108,7 @@ export function useRoutePicker(picker?: RoutePicker) {
         : { matches, active: matches[0], pinned: click, top }
     );
   }
-  function hover(e: MapLayerMouseEvent) {
+  function hover(e: MapMouseEvent) {
     if (
       !picker ||
       preview?.pinned ||
@@ -126,7 +126,7 @@ export function useRoutePicker(picker?: RoutePicker) {
     lastTouch.current = performance.now();
     cancelHover();
   }
-  function click(e: MapLayerMouseEvent) {
+  function click(e: MapMouseEvent) {
     if (e.originalEvent.target !== e.target.getCanvas()) return;
     cancelHover();
     pick(e, true);

@@ -33,7 +33,7 @@ const GOOGLE_ANALYTICS_TRACKING_ID = '';
 // styling: set to `true` if you want dash-line route
 const USE_DASH_LINE = false;
 // styling: route line opacity: [0, 1]
-const LINE_OPACITY = 0.6;
+const LINE_OPACITY = 0.85;
 // styling: map height - responsive design
 // Use smaller height on mobile devices for better user experience
 const MAP_HEIGHT = window.innerWidth <= 768 ? 250 : 600;
@@ -232,7 +232,7 @@ export const getRuntimeSingleColor = (
 export const DASHBOARD_RUN_COLOR = '#f97316';
 export const DASHBOARD_RIDE_COLOR = '#3b82f6';
 export const DASHBOARD_HIKE_COLOR = '#22c55e';
-export const DASHBOARD_WORKOUT_COLOR = '#c026d3';
+export const DASHBOARD_WORKOUT_COLOR = '#ec4899';
 
 // Legacy export for backwards compatibility
 export const RUN_COLOR = [DASHBOARD_RUN_COLOR, DASHBOARD_RUN_COLOR];
@@ -265,7 +265,7 @@ export const RUN_TRAIL_COLOR = DASHBOARD_TRAIL_RUN_COLOR;
 export const CYCLING_COLOR = DASHBOARD_RIDE_COLOR;
 export const HIKING_COLOR = DASHBOARD_HIKE_COLOR;
 export const WALKING_COLOR = HIKING_COLOR;
-export const SWIMMING_COLOR = 'rgb(255,51,51)';
+export const SWIMMING_COLOR = '#0ea5e9';
 
 export const getCyclingColor = (): string => {
   return DASHBOARD_RIDE_COLOR;
@@ -325,6 +325,8 @@ export const MAP_TILE_STYLES = {
 
   // https://docs.mapbox.com/api/maps/styles/
   mapbox: {
+    standard: 'mapbox://styles/mapbox/standard',
+    'standard-satellite': 'mapbox://styles/mapbox/standard-satellite',
     'dark-v10': 'mapbox://styles/mapbox/dark-v10',
     'dark-v11': 'mapbox://styles/mapbox/dark-v11',
     'light-v10': 'mapbox://styles/mapbox/light-v10',

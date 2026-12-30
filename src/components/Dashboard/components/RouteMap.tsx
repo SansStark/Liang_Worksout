@@ -1,5 +1,5 @@
 import { useEffect, useRef, useMemo, useState } from 'react';
-import RunMap from '@/components/RunMap';
+import DeferredMap from '@/components/DeferredMap';
 import {
   geoJsonForRuns,
   getBoundsForGeoData,
@@ -10,6 +10,7 @@ import {
 import { useThemeChangeCounter } from '@/hooks/useTheme';
 import { useLocale } from '../hooks/useLocale';
 import { useTimelineRoutePosition } from '../hooks/useTimelineRoutePosition';
+import { mapRoutes } from '../utils/mapRoutes';
 
 export function RouteMap({
   activities,
@@ -27,15 +28,26 @@ export function RouteMap({
   const { locale } = useLocale();
   const cursorPosition = useTimelineRoutePosition();
   const counter = useThemeChangeCounter();
+  const routes = useMemo(
+    () => mapRoutes(activities, selectedActivity).sort(sortDateFunc),
+    [activities, selectedActivity]
+  );
+  const selectedRoute = selectedActivity && routes[0];
+  const timelinePosition =
+    cursorPosition?.activityId === selectedRoute?.run_id
+      ? cursorPosition
+      : null;
   const data = useMemo(() => {
-    const geo = geoJsonForRuns(
-      selectedActivity ? [selectedActivity] : [...activities].sort(sortDateFunc)
-    );
+    const geo = geoJsonForRuns(routes);
     return {
       ...geo,
       features: geo.features.filter((f) => f.geometry.coordinates.length >= 2),
     };
-  }, [activities, selectedActivity, counter]);
+  }, [routes, counter]);
+  const routeCount = useMemo(
+    () => new Set(data.features.map((f) => f.properties?.runId)).size,
+    [data]
+  );
   const bounds = useMemo(() => {
     // Fit every segment of a selected activity without drawing across gaps.
     if (selectedActivity && data.features.length > 1) {
@@ -99,61 +111,64 @@ export function RouteMap({
         <h2 className="text-lg font-bold">
           {locale === 'zh' ? '路线地图' : 'Route map'}
         </h2>
-        {cursorPosition?.label &&
-          cursorPosition.activityId === selectedActivity?.run_id && (
-            <button
-              type="button"
-              className="text-xs font-semibold text-[var(--color-accent)]"
-              onClick={() =>
-                document
-                  .getElementById('race-splits')
-                  ?.scrollIntoView({ block: 'start' })
-              }
-            >
-              ↩ {cursorPosition.label} km
-            </button>
-          )}
-        {overviewButton ?? (
+        {timelinePosition?.label && (
+          <button
+            type="button"
+            className="text-xs font-semibold text-[var(--color-accent)]"
+            onClick={() =>
+              document
+                .getElementById('race-splits')
+                ?.scrollIntoView({ block: 'start' })
+            }
+          >
+            ↩ {timelinePosition.label} km
+          </button>
+        )}
+        {selectedActivity && onClearSelection ? (
+          <button
+            type="button"
+            className="text-xs text-[var(--color-muted)]"
+            onClick={onClearSelection}
+          >
+            {locale === 'zh' ? '清除选择 ×' : 'Clear ×'}
+          </button>
+        ) : (
           <span className="text-xs text-[var(--color-muted)]">
-            {
-              new Set(data.features.map((feature) => feature.properties?.runId))
-                .size
-            }{' '}
-            {locale === 'zh' ? '条轨迹' : 'routes'}
+            {routeCount} {locale === 'zh' ? '条轨迹' : 'routes'}
           </span>
         )}
       </div>
-      <RunMap
+      <DeferredMap
         fullscreenAction={overviewButton}
         picker={
           selectedActivity
             ? undefined
-            : { activities, select, zh: locale === 'zh' }
+            : { activities: routes, select, zh: locale === 'zh' }
         }
         geoData={data}
         viewState={viewState}
         setViewState={setViewState}
-        title={selectedActivity?.name || ''}
+        title={selectedRoute?.name || ''}
         thisYear="Total"
         changeYear={() => {}}
         showYearSelector={false}
-        height={380}
-        timelinePosition={
-          cursorPosition?.activityId === selectedActivity?.run_id
-            ? cursorPosition
-            : null
-        }
+        height={320}
+        timelinePosition={timelinePosition}
       />
       <div className="px-5 py-3 text-xs text-[var(--color-muted)]">
-        {selectedActivity
-          ? `${selectedActivity.name} · ${selectedActivity.start_date_local.slice(0, 10)}${!data.features.length ? (locale === 'zh' ? ' · 暂无轨迹' : ' · No route') : ''}`
-          : !data.features.length
-            ? locale === 'zh'
-              ? '当前筛选下暂无轨迹'
-              : 'No routes for these filters'
-            : locale === 'zh'
-              ? '悬停预览，点击路线查看活动或选择重叠记录'
-              : 'Hover to preview or tap a route to explore activities'}
+        {selectedActivity && !selectedRoute
+          ? locale === 'zh'
+            ? '不显示飞行轨迹'
+            : 'Flight routes are hidden'
+          : selectedActivity
+            ? `${selectedActivity.name} · ${selectedActivity.start_date_local.slice(0, 10)}${!data.features.length ? (locale === 'zh' ? ' · 暂无轨迹' : ' · No route') : ''}`
+            : !data.features.length
+              ? locale === 'zh'
+                ? '当前筛选下暂无轨迹'
+                : 'No routes for these filters'
+              : locale === 'zh'
+                ? '点击活动记录查看路线'
+                : 'Select an activity to view its route'}
       </div>
     </section>
   );

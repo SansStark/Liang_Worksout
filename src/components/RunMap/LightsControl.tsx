@@ -1,4 +1,4 @@
-import { useLocale } from '../Dashboard/hooks/useLocale';
+import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import styles from './style.module.css';
 
 interface ILightsProps {
@@ -7,14 +7,10 @@ interface ILightsProps {
 }
 
 const LightsControl = ({ setLights, lights }: ILightsProps) => {
-  const zh = useLocale().locale === 'zh';
-  const label = zh
-    ? lights
-      ? '隐藏底图'
-      : '显示底图'
-    : lights
-      ? 'Hide basemap'
-      : 'Show basemap';
+  const { locale } = useLocale();
+  const label = lights
+    ? { zh: '隐藏底图', en: 'Hide basemap' }[locale]
+    : { zh: '显示底图', en: 'Show basemap' }[locale];
   return (
     <div className={'mapboxgl-ctrl mapboxgl-ctrl-group  ' + styles.lights}>
       <button
@@ -24,11 +20,7 @@ const LightsControl = ({ setLights, lights }: ILightsProps) => {
         title={label}
         aria-label={label}
       >
-        <span
-          className="mapboxgl-ctrl-icon"
-          aria-hidden="true"
-          title={label}
-        ></span>
+        <span className="mapboxgl-ctrl-icon" aria-hidden="true" />
       </button>
     </div>
   );

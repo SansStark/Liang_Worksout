@@ -293,7 +293,7 @@ export function TracksPage({
         {/* Left: stats + map */}
         <div
           ref={previewRef}
-          className="flex scroll-mt-28 flex-col gap-4 lg:sticky lg:top-24"
+          className="flex scroll-mt-28 flex-col gap-4 lg:sticky lg:top-24 lg:has-[.mapboxgl-ctrl-shrink]:z-[60]"
         >
           {/* Activity detail — only when a single track is selected */}
           {selectedActivity && (
@@ -533,7 +533,7 @@ export function TracksPage({
                 </button>
               )}
               {/* Sport filter — right side */}
-              <div className="ml-auto flex items-center gap-1.5">
+              <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5">
                 <button
                   aria-pressed={sportFilter === null}
                   onClick={() => {

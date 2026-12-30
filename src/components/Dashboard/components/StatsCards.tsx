@@ -3,7 +3,8 @@ import type { Activity, SportFilter } from '../types';
 import { formatDistance, parseMovingTime } from '../hooks/useActivities';
 import { useLocale } from '../hooks/useLocale';
 import { GOALS, DEFAULT_GOAL } from '../config';
-import { isCycling, isHiking, isRunning } from '../utils/activityTypes';
+import { isRunning } from '../utils/activityTypes';
+import { sportColor } from '@/utils/sportColors';
 import { isActivityExcludedFromTotals } from '@/utils/utils';
 
 interface StatsCardsProps {
@@ -309,11 +310,7 @@ export const StatsCards = memo(function StatsCards({
     const sorted = [...acts].sort(
       (a, b) => parseMovingTime(b.moving_time) - parseMovingTime(a.moving_time)
     );
-    const type = sorted[0].type;
-    if (isRunning(type)) return '#f97316';
-    if (isCycling(type)) return '#3b82f6';
-    if (isHiking(type)) return '#22c55e';
-    return '#ec4899';
+    return sportColor(sorted[0].type, sorted[0].subtype);
   }
 
   const weekDays = Array.from({ length: 7 }, (_, i) => {
