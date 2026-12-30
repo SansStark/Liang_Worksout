@@ -66333,5 +66333,21 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 11
+},
+{
+"run_id": 21520304558,
+"name": "第1️⃣1️⃣7️⃣天丨练腿",
+"distance": 0.0,
+"moving_time": "0:56:29",
+"type": "Workout",
+"start_date": "2026-12-30 10:17:57+00:00",
+"start_date_local": "2026-12-30 18:17:57",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 86.2,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 12
 }
 ]
