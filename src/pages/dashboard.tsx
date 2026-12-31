@@ -53,6 +53,10 @@ const SummaryPage = lazy(() =>
   }))
 );
 
+const YearReview = lazy(
+  () => import('@/components/Dashboard/review/YearReview')
+);
+
 const DashboardContent = () => {
   const { activities, years, thisYear } = useActivities();
   const { siteTitle, description, keywords } = useSiteMetadata();
@@ -171,6 +175,16 @@ const DashboardContent = () => {
       );
     }
   };
+  if (
+    location.pathname.replace(/\/$/, '') === '/year-in-review/2026' ||
+    params.get('page') === 'review'
+  ) {
+    return (
+      <Suspense fallback={<div>正在打开年度回顾…</div>}>
+        <YearReview activities={allExercise} />
+      </Suspense>
+    );
+  }
   return (
     <div className={`running-dashboard ${theme === 'dark' ? 'dark' : ''}`}>
       <Helmet>
@@ -181,9 +195,31 @@ const DashboardContent = () => {
       </Helmet>
       <header className="bg-[var(--color-bg)]/70 sticky top-0 z-50 border-b border-[var(--color-border)] backdrop-blur-md">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link to="/" className="text-xl font-bold">
-            Liang<span className="text-[var(--color-run)]"> </span>page
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/" className="text-xl font-bold">
+              Liang<span className="text-[var(--color-run)]"> </span>page
+            </Link>
+            <Link
+              to="/year-in-review/2026"
+              state={{
+                returnTo: location.pathname + location.search + location.hash,
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500/10 px-3 py-1.5 text-xs font-semibold text-orange-700 dark:text-orange-300"
+            >
+              <svg
+                width="23"
+                height="16"
+                viewBox="0 0 23 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="M1 13L7 5L10 9L15 2L22 13" />
+              </svg>
+              2026 {locale === 'zh' ? '年度回顾' : 'Year in review'} ↗
+            </Link>
+          </div>
           <nav
             className="flex flex-wrap items-center gap-3 sm:gap-6"
             aria-label="主导航"

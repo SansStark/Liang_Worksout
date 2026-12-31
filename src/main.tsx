@@ -66,6 +66,10 @@ const routes = createBrowserRouter(
       element: withOptionalGAPageTracking(dashboard()),
     },
     {
+      path: 'year-in-review/2026',
+      element: dashboard(),
+    },
+    {
       path: 'classic',
       element: <DashboardRedirect />,
     },

@@ -1,3 +1,16 @@
+import { placeMarker } from '../src/components/Dashboard/review/placeMarkers';
+import reviewPlaces from '../src/components/Dashboard/review/places-2026.json';
+import {
+  annual,
+  companions,
+  springEfforts,
+  visitedPlaces,
+  reviewName,
+  splitTime,
+  trainingChange,
+  runningMilestone,
+  milestones,
+} from '../src/components/Dashboard/review/annual';
 import { routeCandidates } from '../src/components/RunMap/routeCandidates';
 import { mapRoutes } from '../src/components/Dashboard/utils/mapRoutes';
 import {
@@ -520,6 +533,85 @@ const activity = (extra: Partial<Activity> = {}): Activity => ({
   elevation_gain: 0,
   streak: 1,
   ...extra,
+});
+
+test('annual review uses local days, skips transport and keeps race tags independent', () => {
+  const rows = [
+    '2024-02-28',
+    '2024-02-29',
+    '2024-02-29',
+    '2024-03-01',
+    '2024-03-02',
+    '2025-01-01',
+  ].map((start_date_local, i) =>
+    activity({
+      run_id: i,
+      start_date_local,
+      type: ['Run', 'Ride', 'Workout', 'Trail Run', 'Flight', 'Run'][i],
+      is_race: i === 3,
+    })
+  );
+  const r = annual(rows, '2024');
+  assert.equal(r.days.size, 3);
+  assert.equal(r.streak, 3);
+  assert.equal(r.streakStart, '2024-02-28');
+  assert.equal(r.streakEnd, '2024-03-01');
+  assert.equal(r.all.length, 4);
+  assert.equal(r.trail.run_id, 3);
+  assert.equal(r.races.length, 1);
+  assert.equal(r.months[1].length, 3);
+  assert.equal(annual(rows, '2023').days.size, 0);
+});
+
+test('review keeps the Qinghai composite and distinct Tibet stages without changing source rows', () => {
+  const rows = [
+    19724709334, 19678978878, 19693240864, 19706250702, 19763533442,
+    19763259478, 19776270344, 19776512874, 19793325831, 19807295592,
+    19808376866, 19822889332, 19822855119,
+  ].map((run_id, i) =>
+    activity({
+      run_id,
+      type: 'Ride',
+      start_date_local: '2026-08-' + String(10 + i).padStart(2, '0'),
+      distance: 350000,
+    })
+  );
+  const r = annual(rows, '2026');
+  assert.equal(r.rides.length, 6);
+  assert.equal(r.tibet.length, 5);
+  assert.equal(r.meters, 2100000);
+  assert.deepEqual(
+    milestones(r.rides).map((x) => x.mark),
+    [1000, 2000]
+  );
+  assert.equal(rows.length, 13);
+  assert.equal(annual(rows.slice(1, 4), '2026').rides.length, 3);
+});
+
+test('friends merge confirmed aliases once per activity without changing titles', () => {
+  const rows = [
+    '练背with杰、晨➕脚踝康复训练',
+    '跑步with 杰、杰，最后冲刺',
+    '午后骑行',
+    '夜跑with聶、聶维、聂哥',
+    '跑步with 10分大佬、大佬、聂哥',
+    '骑行with覃、杨Pro、杨pro',
+    '恢复跑with杨哥',
+    'without friends',
+  ].map((name, run_id) => activity({ name, run_id }));
+  const { shared, people } = companions(rows);
+  assert.equal(shared.length, 6);
+  assert.equal(rows[3].name, '夜跑with聶、聶维、聂哥');
+  assert.deepEqual(
+    people.map((p) => [p.name, p.items.length]),
+    [
+      ['聶维', 4],
+      ['杰', 2],
+      ['大佬', 2],
+      ['晨', 1],
+    ]
+  );
+  assert.equal(companions([]).people.length, 0);
 });
 
 test('the map excludes flights before fitting, picking and previewing routes', () => {
@@ -1434,4 +1526,166 @@ test('simplified province paths preserve all named provinces and finite polygons
     if (name) assert.match(path, /^M.*Z$/);
     assert.doesNotMatch(path, /NaN|Infinity/);
   }
+});
+
+test('confirmed outings include Yuxin once per activity and retain autumn races', () => {
+  const rows = [
+    19263556659, 19373796897, 19648578958, 20248914614, 20250572380,
+    20136588338, 20457312386,
+  ].map((run_id, i) =>
+    activity({
+      run_id,
+      name:
+        i === 1
+          ? '银山塔林探险记with语昕'
+          : i === 2
+            ? '灵山越野赛第一🏆'
+            : '活动',
+      start_date_local: '2026-08-08',
+      is_race: i >= 5,
+    })
+  );
+  const r = annual(rows, '2026');
+  assert.deepEqual(
+    r.events.map((a) => a.run_id),
+    [19648578958, 20136588338, 20457312386]
+  );
+  assert.equal(r.races.length, 2);
+  const { shared, people } = companions(r.all);
+  assert.equal(shared.length, 4);
+  assert.equal(people[0].name, '语昕');
+  assert.deepEqual(people[0].items, rows.slice(0, 4));
+  assert.equal(rows[2].name, '灵山越野赛第一🏆');
+});
+
+test('annual running highlight identifies the exact point in the 2000 km activity', () => {
+  const earlier = activity({ distance: 1970365 });
+  const race = activity({ distance: 50247, run_id: 20332580761 });
+  assert.equal(runningMilestone([earlier]), null);
+  assert.deepEqual(runningMilestone([earlier, race]), {
+    activity: race,
+    at: 29635,
+  });
+});
+test('annual best stories compare matching efforts, not entire activity durations', () => {
+  const half = (id: number, elapsed_time: number) =>
+    activity({
+      run_id: id,
+      best_efforts: [{ name: 'Half Marathon', distance: 21097, elapsed_time }],
+    });
+  const earlier = half(17895114247, 4988);
+  const later = half(18165306354, 4961);
+  assert.equal(springEfforts(earlier, later).secondsGained, 27);
+  assert.equal(
+    springEfforts(earlier, activity({ best_efforts: [] })).secondsGained,
+    null
+  );
+});
+
+test('review recognizes the two spring half marathons without reclassifying training or warmup', () => {
+  const rows = [
+    17401185828, 17895114247, 18164358898, 18165306354, 20420118532,
+    20457312386,
+  ].map((run_id, i) =>
+    activity({
+      run_id,
+      name: 'Morning Run',
+      start_date_local:
+        '2026-' + ['02-15', '03-29', '04-19', '04-19', '10-02', '10-05'][i],
+      is_race: i === 5,
+    })
+  );
+  const r = annual(rows, '2026');
+  assert.deepEqual(r.events.map(reviewName), [
+    '石家庄半程马拉松',
+    '天津津南半程马拉松',
+    '十月 5000 米比赛',
+  ]);
+  assert.deepEqual(r.races, [rows[5]]);
+  assert.ok(rows.every((a) => a.name === 'Morning Run'));
+});
+
+test('review locates the annual milestone inside measured splits only', () => {
+  const splits = [
+    { end: 1000, time: 270 },
+    { end: 2000, time: 600 },
+  ];
+  assert.equal(splitTime(splits, 1500), 435);
+  assert.equal(splitTime(splits, 1000), 270);
+  assert.equal(splitTime(splits, 2001), null);
+  assert.equal(splitTime([], 1000), null);
+});
+test('training comparison excludes the entire local injury day', () => {
+  const rows = ['Trail Run', 'Trail Run', 'Workout', 'Swim', 'Workout'].map(
+    (type, i) =>
+      activity({
+        type,
+        run_id: i === 1 ? 20483874905 : i,
+        start_date_local: '2026-10-0' + [6, 7, 7, 8, 9][i] + ' 06:00:00',
+      })
+  );
+  const r = annual(rows, '2026');
+  assert.deepEqual(
+    trainingChange(r, r.injury!).map((c) => [c.before, c.after]),
+    [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [0, 1],
+    ]
+  );
+});
+
+test('annual places count municipalities once, distinguish prefectures and use the filtered year', () => {
+  const lake = activity({
+    run_id: 19724709334,
+    type: 'Ride',
+    start_date_local: '2026-08-10',
+  });
+  const city = activity({
+    run_id: 19668026775,
+    type: 'Ride',
+    start_date_local: '2026-08-09',
+  });
+  const rows = [
+    lake,
+    city,
+    { ...lake, run_id: 19678978878 },
+    { ...city, run_id: 17087999788, type: 'Train' },
+    { ...city, run_id: 17895114247, start_date_local: '2025-03-29' },
+  ];
+  const { places, cities, prefectures, august } = visitedPlaces(
+    annual(rows, '2026')
+  );
+  assert.equal(cities, 1);
+  assert.equal(prefectures, 2);
+  assert.equal(august, 3);
+  assert.equal(places[0].name, '西宁市');
+  assert.deepEqual(places[0].items, [city, lake]);
+  assert.deepEqual(
+    places
+      .slice(1)
+      .map((p) => p.short)
+      .sort(),
+    ['海北州', '海南州'].sort()
+  );
+  assert.equal(visitedPlaces(annual([], '2026')).places.length, 0);
+});
+
+test('review map covers every indexed place and keeps its label targets separate', () => {
+  const markers = Object.keys(reviewPlaces).map((name) => placeMarker(name)!);
+  for (const [i, m] of markers.entries()) {
+    assert.ok(m && m.x > 0 && m.x < 260 && m.y > 0 && m.y < 187);
+    assert.ok(
+      m.labelX >= 18 && m.labelX <= 242 && m.labelY >= 8 && m.labelY <= 179
+    );
+    for (const other of markers.slice(0, i)) {
+      assert.ok(
+        Math.abs(m.labelX - other.labelX) >= 35 ||
+          Math.abs(m.labelY - other.labelY) >= 16,
+        JSON.stringify([m, other])
+      );
+    }
+  }
+  assert.equal(placeMarker('未定位'), null);
 });

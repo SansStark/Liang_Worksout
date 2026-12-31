@@ -77,7 +77,7 @@ function getColor(distance: number, max: number, filter: string): string {
 }
 
 // Color for "all" mode: ratio is per-type (dayDist / typeMax)
-function getColorAll(typeRatio: number, displayType: string): string {
+export function getColorAll(typeRatio: number, displayType: string): string {
   if (typeRatio === 0) return 'var(--color-border)';
   const level = Math.ceil(Math.min(typeRatio, 1) * 4);
   const palette = TYPE_PALETTES[displayType] ?? TYPE_PALETTES.Training;
@@ -120,7 +120,7 @@ export function buildYearGrid(
   colorBySport: boolean
 ) {
   const yearActivities = acts.filter(
-    (a) => new Date(a.start_date_local).getFullYear() === yr
+    (a) => a.start_date_local.slice(0, 4) === String(yr)
   );
 
   const totalDist = yearActivities.reduce((s, a) => s + a.distance, 0);

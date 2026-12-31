@@ -1,0 +1,2208 @@
+.yr {
+  --hot: #ff884e;
+  --color-accent: #ff884e;
+  --color-border: #2b3b50;
+  --color-muted: #bfcad7;
+  --color-card: transparent;
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #09121f;
+  color: #fff7e8;
+  font:
+    16px/1.5 Arial,
+    'Microsoft YaHei',
+    sans-serif;
+  overflow: hidden;
+  color-scheme: dark;
+}
+.yr button,
+.yr select,
+.yr a {
+  cursor: pointer;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.yr :is(button, a, select):hover {
+  color: var(--hot);
+}
+.yr button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.yr header,
+.yr footer,
+.yr header > div {
+  display: flex;
+  align-items: center;
+}
+.yr header,
+.yr footer {
+  margin: 0 5%;
+  justify-content: space-between;
+  min-height: clamp(70px, 11vh, 120px);
+}
+.yr header > div {
+  gap: clamp(18px, 2.3vw, 42px);
+  font-size: 14px;
+}
+.yr header .yr-brand {
+  font: bold 20px Arial;
+  letter-spacing: 3px;
+  gap: 12px;
+}
+.yr-brand svg {
+  color: var(--hot);
+}
+.yr-brand span {
+  border-left: 1px solid #ffffff4d;
+  padding-left: 18px;
+  margin-left: 6px;
+  font: 14px sans-serif;
+  letter-spacing: 3px;
+}
+.yr select {
+  background: transparent;
+  font: bold 16px Arial;
+  min-height: 40px;
+}
+.yr option {
+  background: #101c2c;
+}
+.yr header a {
+  border-radius: 50%;
+  border: 1px solid #fff5;
+  width: 42px;
+  height: 42px;
+  font: 24px Arial;
+}
+.yr main {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.yr section {
+  display: grid;
+  grid-template-columns: 44% 51%;
+  gap: 5%;
+  align-items: center;
+  min-height: 100%;
+  width: min(84%, 1500px);
+  margin: auto;
+  padding: 18px 0;
+  animation: yr-in 0.55s ease-out;
+}
+.yr-cover section {
+  display: flex;
+}
+.yr-kicker {
+  font: 700 13px Arial;
+  letter-spacing: 4px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--hot);
+  margin-bottom: 22px;
+}
+.yr-kicker:before {
+  content: '';
+  width: 44px;
+  height: 2px;
+  background: currentColor;
+}
+.yr h1 {
+  font: 900 clamp(120px, min(16.7vw, 26vh), 360px)/0.9 Arial;
+  letter-spacing: -0.052em;
+  margin: 0 0 2.5vh -0.042em;
+}
+.yr h2 {
+  font-size: clamp(28px, 3.1vw, 60px);
+  font-weight: 750;
+  line-height: 1.32;
+  text-wrap: balance;
+  letter-spacing: 0.01em;
+}
+.yr-cover h2 {
+  letter-spacing: 0.055em;
+}
+.yr :is(p, .yr-narrative) {
+  font-size: clamp(15px, 1.2vw, 22px);
+  line-height: 2;
+  margin-top: 20px;
+  color: #dae1ec;
+  text-wrap: pretty;
+}
+.yr-cover p {
+  color: #eee6dd;
+  margin-top: 14px;
+}
+.yr .yr-action {
+  background: var(--hot);
+  border-radius: 50px;
+  color: #131922;
+  padding: 13px 26px;
+  font-weight: bold;
+  gap: 24px;
+  line-height: 1.4;
+}
+.yr .yr-action:hover {
+  background: #ffac75;
+  color: #10161e;
+}
+.yr-cover .yr-action {
+  margin-top: clamp(22px, 5vh, 60px);
+  padding: 15px 30px;
+  letter-spacing: 2px;
+}
+.yr-action span {
+  font: 24px/1 Arial;
+}
+.yr footer {
+  gap: 14px;
+}
+.yr footer strong {
+  letter-spacing: 2px;
+  font: 600 16px monospace;
+}
+.yr small {
+  font: 13px/1.5 monospace;
+  color: #b4c0ce;
+}
+.yr footer div {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  margin: 0 0 0 2vw;
+}
+.yr footer div button {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+}
+.yr footer div button:after {
+  content: '';
+  width: 100%;
+  height: 3px;
+  background: #ffffff38;
+  border-radius: 3px;
+}
+.yr footer div button.on:after,
+.yr footer div button:hover:after {
+  background: var(--hot);
+}
+.yr-value {
+  font: 700 clamp(64px, 7.5vw, 146px)/1.15 Arial;
+  letter-spacing: -0.055em;
+  color: var(--hot);
+  margin-top: 30px;
+}
+.yr em {
+  font: 500 clamp(16px, 1.7vw, 30px) sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.yr-visual {
+  width: 100%;
+  max-width: 740px;
+  justify-self: center;
+  min-width: 0;
+}
+.yr-visual svg {
+  max-width: 100%;
+  max-height: 48vh;
+  margin: auto;
+}
+.yr-route div,
+.yr dialog h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.yr-bars i {
+  animation: yr-grow 0.85s ease-out;
+  transform-origin: left;
+}
+.yr-bars {
+  height: min(45vh, 440px);
+  display: flex;
+  gap: 2%;
+  margin-top: 20px;
+}
+.yr-bars button {
+  flex: 1;
+  flex-direction: column;
+  justify-content: end;
+  gap: 0;
+  opacity: 0.6;
+  min-width: 0;
+}
+.yr-bars button:hover,
+.yr-bars button[aria-pressed='true'] {
+  opacity: 1;
+}
+.yr-bars i {
+  width: 86%;
+  animation-name: yr-rise;
+  transform-origin: bottom;
+}
+.yr-bars small {
+  margin-top: 12px;
+}
+.yr-route svg {
+  width: 100%;
+}
+.yr-route > svg:first-child {
+  max-height: 39vh;
+}
+.yr-route div {
+  gap: 16px;
+  margin-top: 8px;
+}
+.yr-route input {
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+.yr-route button {
+  min-height: 40px;
+}
+.yr-draw {
+  stroke-dasharray: 1;
+  animation: yr-trace 2.6s ease-out;
+}
+.yr-print {
+  text-align: center;
+}
+.yr-print canvas {
+  max-width: 100%;
+  height: auto;
+  width: min(33vh, 100%);
+  margin: 0 auto 14px;
+  box-shadow: 0 16px 60px #0005;
+}
+.yr dialog {
+  margin: auto;
+  background: #101c2c;
+  color: #fff7e8;
+  border: 1px solid #fff2;
+  border-radius: 20px;
+  width: min(92vw, 560px);
+  max-height: 86dvh;
+}
+.yr dialog::backdrop {
+  background: #040a14c9;
+  backdrop-filter: blur(8px);
+}
+.yr dialog > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 24px;
+}
+.yr dialog h2 {
+  grid-column: 1/-1;
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+.yr dialog h2 button {
+  font-size: 28px;
+  width: 36px;
+}
+.yr dialog > div > button {
+  justify-content: flex-start;
+  padding: 13px 4px;
+  border-top: 1px solid #fff2;
+}
+.yr dialog .on {
+  color: var(--hot);
+}
+@keyframes yr-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes yr-in {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes yr-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes yr-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .yr header,
+  .yr footer {
+    min-height: 66px;
+    margin: 0 5%;
+  }
+  .yr header > div {
+    gap: 15px;
+    font-size: 13px;
+  }
+  .yr header .yr-brand {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .yr-brand svg {
+    width: 28px;
+  }
+  .yr-brand span,
+  .yr header button svg {
+    display: none;
+  }
+  .yr header a {
+    width: 35px;
+    height: 35px;
+    font-size: 20px;
+  }
+  .yr footer {
+    gap: 9px;
+  }
+  .yr footer div {
+    gap: 3px;
+    margin: 0 4px;
+  }
+  .yr footer strong,
+  .yr footer small {
+    font-size: 11px;
+  }
+  .yr section {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    width: 88%;
+    gap: 3vh;
+    padding: 16px 0;
+  }
+  .yr-cover section {
+    justify-content: flex-start;
+    padding-top: min(6vh, 48px);
+  }
+  .yr-cover:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#08121e99 12%, transparent 58%);
+    z-index: -1;
+  }
+  .yr h1 {
+    font-size: min(34vw, 16vh);
+    margin-bottom: 12px;
+  }
+  .yr h2 {
+    font-size: clamp(24px, 6vw, 36px);
+  }
+  .yr-kicker {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    margin-bottom: 14px;
+  }
+  .yr :is(p, .yr-narrative) {
+    font-size: 14px;
+    line-height: 1.75;
+    margin-top: 10px;
+  }
+  .yr-cover p {
+    font-size: clamp(12px, 3.4vw, 16px);
+    margin-top: 9px;
+    color: white;
+    text-shadow: 0 1px 6px #000;
+  }
+  .yr-cover .yr-action {
+    position: absolute;
+    bottom: 12%;
+    left: 6%;
+    margin: 0;
+  }
+  .yr section {
+    animation: none;
+  }
+  .yr-copy,
+  .yr-visual {
+    animation: yr-in 0.35s;
+  }
+  .yr-cover .yr-copy {
+    animation: none;
+  }
+  .yr-value {
+    font-size: clamp(48px, 13vw, 80px);
+    margin-top: 10px;
+  }
+  .yr-bars {
+    height: 30vh;
+  }
+  .yr-route > svg:first-child {
+    max-height: 28vh;
+  }
+  .yr-print canvas {
+    width: min(30vh, 75%);
+  }
+  .yr dialog > div {
+    padding: 16px;
+    font-size: 14px;
+  }
+  .yr-visual {
+    align-self: center;
+    max-width: 490px;
+  }
+}
+@media (max-height: 560px) {
+  .yr-cover .yr-action {
+    position: static;
+    margin-top: 20px;
+  }
+  .yr-cover section {
+    padding-top: 10px;
+  }
+  .yr h1 {
+    font-size: 86px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yr * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.yr-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--hot);
+  transition: width 0.35s;
+}
+.yr:not(.yr-cover) {
+  background: #0d1723;
+  --hot: #d1fb55;
+}
+.yr[data-page='寻找内心之旅'],
+.yr[data-page='骑行轨迹'],
+.yr[data-page='最长骑行'] {
+  background: #0b1928;
+  --hot: #8fc6ff;
+}
+.yr .yr-detail > div {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.yr .yr-detail h2 {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+  gap: 12px;
+}
+.yr dialog small {
+  color: #c0cad4 !important;
+}
+.yr .yr-detail svg {
+  width: 100%;
+  max-height: 38vh;
+}
+.yr-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+}
+.yr-wall.many {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 10px;
+}
+.yr-wall > button {
+  flex-direction: column;
+  gap: 2px;
+}
+.yr-wall > button:hover svg {
+  transform: scale(1.06);
+}
+.yr-wall svg {
+  width: 100%;
+  height: clamp(88px, 18vh, 208px);
+  transition: transform 0.2s;
+}
+.yr-wall.many svg {
+  height: clamp(55px, 11vh, 115px);
+}
+.yr-wall.many strong {
+  font-size: 14px;
+}
+.yr-cover section {
+  animation: none;
+}
+.yr-grid > div:first-child {
+  display: grid;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+.yr-grid button {
+  min-width: 0;
+}
+.yr-grid > div:first-child button {
+  border-radius: 2px;
+  aspect-ratio: 1;
+  animation: yr-in 0.4s backwards;
+}
+.yr-grid button[aria-pressed='true'] {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.yr-grid > div:last-child {
+  display: flex;
+  gap: 12px;
+  overflow: auto;
+  margin-top: 8px;
+}
+.yr-grid > div:last-child button {
+  white-space: nowrap;
+  max-width: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+  justify-content: start;
+  font-size: 14px;
+}
+.yr-grid i {
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+  flex: none;
+}
+.yr-hits > button,
+.yr-log > button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  border-bottom: 1px solid #fff3;
+  padding: 1.9vh 0;
+  text-align: left;
+}
+.yr-log span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.yr-hits > button {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  font-size: 14px;
+}
+.yr-hits b {
+  color: var(--hot);
+}
+.yr-hits span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yr-atlas > div,
+.yr-trip > div:nth-child(2),
+.yr-tabs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.yr-atlas > div:first-child {
+  justify-content: space-between;
+}
+.yr-atlas canvas {
+  width: 100%;
+  margin: 14px 0;
+}
+.yr-atlas button,
+.yr-tabs button,
+.yr-trip > div button {
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.yr-atlas > div:last-child {
+  margin-top: 12px;
+}
+.yr
+  [aria-pressed='true']:is(.yr-atlas button, .yr-trip button, .yr-tabs button) {
+  background: var(--hot);
+  color: #11161d;
+}
+.yr-trip svg {
+  width: 100%;
+  max-height: 36vh;
+  margin: 10px auto;
+}
+.yr-trip > button {
+  margin-top: 18px;
+}
+.yr-trip > div:nth-child(2) {
+  justify-content: start;
+  gap: 3px;
+}
+.yr-trip > div button {
+  padding: 8px 11px;
+}
+.yr-trip > svg {
+  max-height: 9vh;
+}
+.yr-tabs {
+  justify-content: start;
+  margin-bottom: 22px;
+}
+.yr-tabs button {
+  border: 1px solid #fff3;
+}
+.yr-print .yr-action {
+  background: var(--hot);
+}
+.yr [role='status'] {
+  min-height: 0;
+  background: transparent;
+  border: 0;
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .yr .yr-wall svg {
+    height: 12vh;
+  }
+  .yr-wall.many svg {
+    height: 8vh;
+  }
+  .yr-wall,
+  .yr-wall.many {
+    gap: 12px 6px;
+  }
+  .yr-wall strong,
+  .yr-wall.many strong {
+    font-size: 13px;
+  }
+  .yr-wall small {
+    font-size: 11px;
+  }
+  .yr-grid > div:first-child {
+    gap: 2px;
+    grid-template-columns: repeat(27, 1fr);
+  }
+  .yr-grid > div:first-child button {
+    grid-column: var(--col) !important;
+    grid-row: var(--row) !important;
+  }
+  .yr-grid > div:last-child {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .yr-log > button,
+  .yr-hits > button {
+    font-size: 13px;
+    padding: 1.45vh 0;
+    gap: 10px;
+  }
+  .yr-hits > button {
+    font-size: 12px;
+  }
+  .yr-log small {
+    font-size: 11px;
+  }
+  .yr-trip > div button {
+    padding: 7px 9px;
+  }
+  .yr-trip svg {
+    max-height: 27vh;
+  }
+  .yr-trip > svg {
+    max-height: 7vh;
+  }
+  .yr-trip > button {
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .yr .yr-tabs {
+    margin-bottom: 14px;
+  }
+  .yr-bars {
+    height: 26vh;
+  }
+  .yr-detail h2 {
+    font-size: 16px;
+  }
+  .yr :is(button, a).yr-action {
+    font-size: 14px;
+    padding: 13px 20px;
+  }
+  .yr .yr-value {
+    font-size: min(12vw, 7.4vh);
+  }
+  .yr-print canvas {
+    width: min(26vh, 70%);
+  }
+}
+@media (max-height: 740px) {
+  .yr header,
+  .yr footer {
+    min-height: 54px;
+  }
+  .yr section {
+    gap: 2vh;
+    padding: 10px 0;
+  }
+  .yr .yr-kicker {
+    margin-bottom: 9px;
+  }
+  .yr .yr-log > button {
+    padding: 1vh 0;
+  }
+  .yr :is(p, .yr-narrative) {
+    line-height: 1.5;
+  }
+  .yr h2 {
+    font-size: 24px;
+  }
+  .yr .yr-wall svg {
+    height: 10vh;
+  }
+  .yr .yr-wall.many svg {
+    height: 6vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yr * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.yr-trip > div:nth-child(2) button {
+  min-width: 0;
+  padding: 7px clamp(6px, 2vw, 11px);
+}
+.yr .yr-trip > div:nth-child(2) {
+  flex-wrap: wrap;
+}
+.yr-detail .yr-draw {
+  animation-duration: 0.9s;
+}
+.yr [data-story='年度最佳'] .yr-value {
+  font-size: min(6.6vw, 12vh);
+}
+@media (max-width: 760px) {
+  .yr [data-story='年度最佳'] .yr-value {
+    font-size: 12vw;
+  }
+}
+
+@media (max-height: 740px) and (max-width: 760px) {
+  .yr section {
+    gap: 10px;
+    padding: 6px 0;
+  }
+  .yr .yr-trip svg:first-child {
+    max-height: 22vh;
+  }
+  .yr .yr-trip > button {
+    margin-top: 6px;
+  }
+  .yr .yr-trip svg {
+    margin: 4px auto;
+  }
+  .yr-atlas canvas {
+    max-height: 27vh;
+    object-fit: contain;
+    margin: 5px auto;
+  }
+  .yr-atlas > div:last-child {
+    margin-top: 4px;
+  }
+  .yr-print canvas {
+    width: 22vh;
+    margin-bottom: 8px;
+  }
+  .yr .yr-tabs {
+    margin-bottom: 8px;
+  }
+  .yr .yr-value {
+    margin-top: 6px;
+  }
+}
+
+/* Keep the raised hand away from the title while framing the ridge. */
+.yr-photo,
+.yr-photo::after {
+  position: absolute;
+  inset: 0;
+}
+.yr-photo {
+  z-index: -2;
+  overflow: hidden;
+  background: #12253b;
+}
+.yr-photo img {
+  width: 136%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0% 52%;
+}
+.yr-photo::after {
+  content: '';
+  background:
+    linear-gradient(90deg, #07172cea 0%, #0c2038a3 34%, transparent 66%),
+    linear-gradient(
+      180deg,
+      #08172b92,
+      transparent 32%,
+      transparent 60%,
+      #061121df 100%
+    );
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .yr-photo img {
+    width: 100%;
+    object-position: 45% 52%;
+  }
+  .yr-photo::after {
+    background: linear-gradient(
+      180deg,
+      #07182edb,
+      #0b223eb0 29%,
+      #081a321a 46%,
+      transparent 58%,
+      #061122e6 91%
+    );
+  }
+  .yr-cover:has(.yr-photo) section {
+    padding-top: clamp(10px, 4vh, 36px);
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .yr-photo img {
+    width: 127%;
+  }
+}
+
+.yr-cover h2 {
+  font-size: clamp(36px, 4.8vw, 84px);
+  letter-spacing: 0.14em;
+}
+.yr-totals {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff30;
+  padding-bottom: 1.5vh;
+  margin-bottom: 3vh;
+}
+.yr-totals span {
+  color: #bdccda;
+  font-size: 14px;
+}
+.yr-totals b {
+  display: block;
+  font: 700 clamp(23px, 3vw, 54px) Arial;
+  letter-spacing: -0.045em;
+  color: #fff7e8;
+}
+.yr[data-page='这一年'] .yr-grid > div:first-child {
+  gap: clamp(2px, 0.21vw, 4px);
+}
+.yr-sports {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 6%;
+}
+.yr-wheel {
+  position: relative;
+}
+.yr-wheel svg {
+  width: 100%;
+  cursor: pointer;
+}
+.yr-wheel div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #d6e2eb;
+  font-size: 14px;
+}
+.yr-wheel b {
+  font: 700 clamp(23px, 3vw, 54px) Arial;
+  color: #fff7e8;
+}
+.yr-sports button {
+  width: 100%;
+  padding: 0.95vh 0;
+  border-bottom: 1px solid #ffffff20;
+  opacity: 0.76;
+  font-size: clamp(13px, 1.1vw, 19px);
+}
+.yr-sports button[aria-pressed='true'] {
+  opacity: 1;
+  color: var(--hot);
+}
+.yr-sports button b {
+  margin-left: auto;
+}
+.yr-sports i,
+.yr-running span i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.yr-running > div:not(.yr-bars, .yr-hits) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(13px, 1.2vw, 20px);
+}
+.yr-running .yr-bars {
+  height: 32vh;
+  margin: 0 0 2vh;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent calc(25% - 1px),
+    #ffffff14 25%
+  );
+}
+.yr-running .yr-bars button[aria-pressed='true'] small {
+  color: var(--hot);
+  font-weight: bold;
+}
+.yr-races > button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1.4vw;
+  border-bottom: 1px solid #ffffff26;
+  padding: 1.05vh 0;
+  text-align: left;
+}
+.yr-races span small {
+  display: block;
+  color: #adbed0;
+}
+.yr-races b {
+  color: var(--hot);
+  font-size: 0.9em;
+}
+.yr button.yr-postcard {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(150px, 27vh, 390px);
+  margin: 0 0 3vh;
+  background: transparent;
+}
+.yr-postcard img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  object-position: 50% 35%;
+  filter: saturate(0.76) contrast(1.08);
+  mask-image:
+    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(transparent, #000 13%, #000 86%, transparent);
+  mask-composite: intersect;
+}
+.yr[data-page='寻找内心之旅'] .yr-postcard {
+  height: min(31vh, 25vw);
+}
+.yr[data-page='寻找内心之旅'] .yr-postcard img {
+  object-fit: contain;
+}
+.yr-copy:has(.yr-postcard) .yr-value {
+  margin-top: 1vh;
+  font-size: min(6vw, 10vh);
+}
+.yr-copy:has(.yr-postcard) :is(p, .yr-narrative) {
+  margin-top: 1vh;
+  line-height: 1.7;
+}
+.yr-copy:has(.yr-postcard) .yr-kicker {
+  margin-bottom: 1vh;
+}
+.yr-atlas .yr-counts {
+  justify-content: space-between;
+  font-size: clamp(13px, 1.3vw, 20px);
+  margin: 0 0 5px;
+}
+.yr-counts b {
+  font: 700 clamp(24px, 3vw, 48px) Arial;
+  color: #b9cede;
+}
+.yr-counts span:last-child b {
+  color: var(--hot);
+}
+.yr-atlas > small {
+  display: block;
+  color: #adbed0;
+  font-size: 11px;
+}
+.yr-atlas canvas {
+  max-height: 46vh;
+  object-fit: contain;
+}
+.yr-trip svg:first-child,
+.yr-route svg:first-child,
+.yr-atlas canvas {
+  overflow: hidden;
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .yr-cover h2 {
+    font-size: clamp(28px, 8vw, 42px);
+  }
+  .yr-sports {
+    gap: 5%;
+    grid-template-columns: 1fr 1.04fr;
+  }
+  .yr-sports button {
+    font-size: 12px;
+    gap: 3px;
+    padding: 0.7vh 0;
+  }
+  .yr-wheel div {
+    font-size: 12px;
+  }
+  .yr-running .yr-bars {
+    height: 21vh;
+  }
+  .yr-races > button {
+    font-size: 13px;
+    padding: 0.65vh 0;
+    gap: 10px;
+  }
+  .yr-races small {
+    font-size: 11px;
+  }
+  .yr-races b {
+    font-size: 11px;
+  }
+  .yr-races > button > small {
+    white-space: nowrap;
+  }
+  .yr button.yr-postcard,
+  .yr[data-page='寻找内心之旅'] .yr-postcard {
+    height: 17vh;
+    margin: 0 auto 1.5vh;
+  }
+  .yr-copy:has(.yr-postcard) .yr-value {
+    font-size: 5.5vh;
+  }
+  .yr-copy:has(.yr-postcard) :is(p, .yr-narrative) {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .yr .yr-trip svg:first-child,
+  .yr .yr-route svg:first-child {
+    max-height: 23vh;
+    margin: 0 auto;
+  }
+  .yr .yr-trip > svg,
+  .yr .yr-route > svg:nth-of-type(2) {
+    max-height: 6vh;
+    margin: 3px auto;
+  }
+  .yr .yr-trip > button {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+  .yr .yr-trip > div:nth-child(2) button {
+    padding: 5px 7px;
+  }
+  .yr .yr-trip small,
+  .yr .yr-route small {
+    font-size: 11px;
+  }
+  .yr .yr-route div {
+    margin-top: 1px;
+  }
+  .yr-totals span {
+    font-size: 12px;
+  }
+  .yr-grid > div:last-child {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-height: 740px) and (max-width: 760px) {
+  .yr button.yr-postcard,
+  .yr[data-page='寻找内心之旅'] .yr-postcard {
+    height: 14vh;
+  }
+  .yr .yr-trip svg:first-child,
+  .yr .yr-route svg:first-child {
+    max-height: 19vh;
+  }
+  .yr-copy:has(.yr-postcard) .yr-kicker {
+    display: none;
+  }
+  .yr .yr-races > button {
+    padding: 0.42vh 0;
+  }
+  .yr-running .yr-bars {
+    height: 18vh;
+  }
+}
+
+.yr .yr-photo-detail {
+  margin: auto;
+  max-width: 95vw;
+  max-height: 95dvh;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.yr-photo-detail img {
+  max-height: 90dvh;
+  max-width: 94vw;
+  object-fit: contain;
+}
+.yr-photo-detail button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #061625ad;
+  font-size: 24px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.yr button.yr-postcard {
+  cursor: zoom-in;
+}
+.yr .yr-postcard:before {
+  content: '↗';
+  position: absolute;
+  right: 9px;
+  bottom: 5px;
+  z-index: 1;
+  font-size: 16px;
+  color: white;
+}
+.yr[data-page='寻找内心之旅'] .yr-postcard {
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1855/1279;
+}
+.yr[data-page='寻找内心之旅'] .yr-postcard img {
+  object-fit: cover;
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .yr[data-page='寻找内心之旅'] .yr-copy {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    column-gap: 4%;
+    align-items: center;
+  }
+  .yr[data-page='寻找内心之旅'] button.yr-postcard {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    grid-row: 1/4;
+    margin: 0;
+  }
+  .yr[data-page='寻找内心之旅'] .yr-copy :is(p, .yr-narrative) {
+    grid-column: 1/-1;
+  }
+  .yr[data-page='寻找内心之旅'] .yr-copy h2 {
+    font-size: clamp(19px, 5.2vw, 26px);
+  }
+  .yr[data-page='寻找内心之旅'] .yr-value {
+    font-size: clamp(27px, 8.3vw, 43px);
+  }
+  .yr-atlas canvas {
+    margin: 6px auto;
+  }
+  .yr-atlas > div:last-child {
+    margin-top: 4px;
+  }
+  .yr[data-page='这一年'] .yr-grid > div:first-child button {
+    max-height: 1.65vh;
+  }
+}
+@media (max-width: 760px) and (max-height: 610px) {
+  .yr .yr-copy .yr-kicker {
+    display: none;
+  }
+  .yr .yr-copy h2 {
+    font-size: 19px;
+  }
+  .yr .yr-copy :is(p, .yr-narrative) {
+    font-size: 12px;
+    line-height: 1.38;
+    margin-top: 5px;
+  }
+  .yr .yr-copy .yr-value {
+    font-size: 28px;
+    margin-top: 3px;
+  }
+  .yr header,
+  .yr footer {
+    min-height: 42px;
+  }
+  .yr section {
+    gap: 6px;
+  }
+  .yr-grid > div:first-child {
+    margin-bottom: 5px;
+  }
+  .yr-totals {
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+  }
+  .yr-totals b {
+    font-size: 19px;
+  }
+  .yr-atlas canvas {
+    max-height: 23vh;
+  }
+  .yr-races small {
+    font-size: 10px;
+  }
+  .yr .yr-races > button {
+    font-size: 11px;
+    gap: 4px;
+    padding: 2px 0;
+  }
+  .yr .yr-friends > div:first-child button {
+    font-size: 12px;
+    padding: 2px 4px;
+  }
+  .yr .yr-friend-moment > div:last-child {
+    min-height: 0;
+  }
+  .yr .yr-hits > button,
+  .yr .yr-log > button {
+    padding: 3px 0;
+    font-size: 12px;
+  }
+  .yr .yr-route button {
+    min-height: 28px;
+  }
+}
+
+/* The pace tests and the injury are consecutive pages. */
+.yr .yr-note,
+.yr-cut {
+  display: block;
+  margin-top: 1.5em;
+  color: #b4c7da;
+  font-size: 0.9em;
+}
+.yr .yr-cut {
+  color: #fff7e8;
+  letter-spacing: 0.22em;
+}
+.yr [data-story='十月 5000 米比赛'] .yr-value {
+  font-size: min(13vw, 19vh, 232px);
+  margin-left: -0.04em;
+}
+.yr [data-story='崴脚'] {
+  --hot: #bdcde0;
+}
+.yr [data-story='崴脚'] .yr-draw {
+  stroke: #adbed0;
+  animation-duration: 3.6s;
+  stroke-width: 4;
+}
+.yr [data-story='崴脚'] .yr-wall :is(small, strong) {
+  display: none;
+}
+.yr .yr-wall:has(> button:only-of-type) {
+  grid-template-columns: 1fr;
+}
+.yr .yr-wall:has(> button:nth-of-type(3):last-of-type) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.yr .yr-wall:has(> button:only-of-type) svg {
+  height: 32vh;
+}
+.yr .yr-wall:has(> button:nth-of-type(2):last-of-type) svg {
+  height: 26vh;
+}
+.yr-wall strong {
+  font: 700 clamp(17px, 1.8vw, 34px) Arial;
+}
+.yr-wall small {
+  font-size: clamp(13px, 1.1vw, 18px);
+}
+.yr-finish {
+  text-align: center;
+}
+.yr-splits {
+  display: flex;
+  align-items: end;
+  height: 10vh;
+  gap: 3px;
+  margin: 3vh 0 1vh;
+}
+.yr-splits i {
+  flex: 1;
+  background: #668397;
+  animation: yr-rise 0.8s;
+  transform-origin: bottom;
+}
+.yr-splits i:nth-last-child(-n + 2) {
+  background: var(--hot);
+}
+.yr-overview .yr-bars {
+  height: min(31vh, 320px);
+}
+.yr-overview .yr-sports button {
+  padding: 0.7vh 0;
+}
+.yr .yr-crossing {
+  display: block;
+  width: 100%;
+}
+.yr-crossing svg {
+  height: 38vh;
+  width: 100%;
+}
+.yr-sept > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1vw;
+  margin-top: 3vh;
+}
+.yr-sept > div > button {
+  flex-direction: column;
+  border-top: 1px solid #fff3;
+  padding-top: 1.4vh;
+  font-size: clamp(12px, 1.1vw, 18px);
+}
+.yr-sept > div > button:last-of-type {
+  border-color: var(--hot);
+  color: var(--hot);
+}
+.yr-trials > div,
+.yr-rehab,
+.yr-rehab > div:not(.yr-log) {
+  display: grid;
+  grid-template-columns: 4em 1fr 1fr;
+  align-items: center;
+  gap: 1.6vw;
+}
+.yr-trials > div {
+  border-bottom: 1px solid #ffffff25;
+  padding: 1.8vh 0;
+}
+.yr-trials > div > button:first-child {
+  grid-column: 2;
+}
+.yr-trials > div > button {
+  justify-content: start;
+  font-size: 0.86em;
+}
+.yr-trials span,
+.yr-rehab span {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  font-variant-numeric: tabular-nums;
+}
+.yr-trials span:last-child,
+.yr-trials button:last-of-type {
+  color: var(--hot);
+}
+.yr-trials i,
+.yr-rehab i {
+  display: block;
+  height: 0.42em;
+  background: currentColor;
+  animation: yr-grow 0.8s;
+  transform-origin: left;
+}
+.yr-rehab,
+.yr-rehab > div:not(.yr-log) {
+  grid-template-columns: 1fr 4em 1fr;
+  text-align: center;
+  gap: 1.5vh 0.5em;
+}
+.yr-rehab > div {
+  grid-column: 1/-1;
+}
+.yr-rehab span:first-child {
+  justify-content: flex-end;
+}
+.yr-rehab span:first-child i {
+  transform-origin: right;
+}
+.yr-rehab .yr-log {
+  margin-top: 2vh;
+  text-align: left;
+}
+.yr [data-story='三奥雪山'] canvas {
+  max-height: 38vh;
+  margin: 0;
+}
+.yr [data-story='三奥雪山'] .yr-log > button,
+.yr .yr-rehab .yr-log > button {
+  padding: 1.2vh 0;
+}
+.yr .yr-anniversary {
+  border-bottom: 1px solid #ffffff35;
+  margin-bottom: 0.7em;
+  text-align: left;
+}
+.yr-closing .yr-print {
+  text-align: left;
+}
+.yr .yr-preview {
+  width: min(88vw, 49vh);
+  max-height: 90vh;
+  border: none;
+  border-radius: 4px;
+}
+.yr .yr-preview canvas {
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.yr .yr-preview button {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #09121fbb;
+  font-size: 22px;
+}
+.yr-closing .yr-print {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5em;
+}
+.yr-closing .yr-print > button {
+  order: 2;
+  font-size: 14px;
+}
+.yr dialog h3 {
+  grid-column: 1/-1;
+  color: var(--hot);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  margin: 10px 0 5px;
+}
+.yr dialog[aria-label='年度回顾目录'] > div > button {
+  padding: 9px 3px;
+  font-size: 14px;
+}
+
+.yr-closing .yr-copy h2 {
+  margin-top: 0.18em;
+}
+.yr-closing .yr-copy :is(p, .yr-narrative) {
+  font-size: clamp(17px, 1.6vw, 28px);
+}
+.yr-closing .yr-print .yr-action {
+  margin-top: 4vh;
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .yr.yr-cover h2 {
+    letter-spacing: 0.12em;
+  }
+  .yr [data-story='十月 5000 米比赛'] .yr-value {
+    font-size: min(24vw, 12vh);
+  }
+  .yr .yr-wall:has(> button:only-of-type) svg {
+    height: 23vh;
+  }
+  .yr .yr-wall:has(> button:nth-of-type(2):last-of-type) svg {
+    height: 19vh;
+  }
+  .yr .yr-wall:has(> button:nth-of-type(3)) svg {
+    height: 14vh;
+  }
+  .yr .yr-wall strong {
+    font-size: 15px;
+  }
+  .yr .yr-wall small {
+    font-size: 12px;
+  }
+  .yr-splits {
+    height: 6vh;
+    margin: 1.4vh 0 0.7vh;
+  }
+  .yr-overview .yr-tabs {
+    margin-bottom: 1.5vh;
+  }
+  .yr-overview .yr-sports button {
+    padding: 0.28vh 0;
+    font-size: 12px;
+  }
+  .yr-overview .yr-bars {
+    height: 24vh;
+  }
+  .yr [data-story='三奥雪山'] canvas,
+  .yr-crossing svg {
+    height: 23vh;
+  }
+  .yr-sept > div {
+    margin-top: 1.5vh;
+  }
+  .yr-sept > div > button {
+    font-size: 12px;
+    gap: 3px;
+    padding-top: 1vh;
+  }
+  .yr-trials > div {
+    padding: 1.15vh 0;
+    font-size: 14px;
+  }
+  .yr-rehab,
+  .yr-rehab > div:not(.yr-log) {
+    font-size: 13px;
+    gap: 1vh 6px;
+  }
+  .yr-rehab .yr-log {
+    margin-top: 1vh;
+  }
+  .yr [data-story='三奥雪山'] .yr-log > button,
+  .yr .yr-rehab .yr-log > button {
+    font-size: 12px;
+    padding: 0.65vh 0;
+  }
+  .yr-closing .yr-copy :is(p, .yr-narrative) {
+    font-size: clamp(14px, 3.7vw, 20px);
+    line-height: 1.85;
+    margin-top: 0;
+  }
+  .yr-closing .yr-print .yr-action {
+    margin-top: 2vh;
+  }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .yr-closing .yr-print {
+    position: absolute;
+    bottom: 12%;
+    left: 6%;
+    align-items: center;
+    gap: 20px;
+  }
+  .yr-closing .yr-print .yr-action {
+    position: static;
+    margin: 0;
+  }
+  .yr .yr-overview .yr-totals {
+    padding-bottom: 0.75vh;
+    margin-bottom: 1vh;
+  }
+  .yr .yr-overview .yr-grid > div:first-child {
+    margin-bottom: 6px;
+  }
+  .yr .yr-overview .yr-grid > div:last-child {
+    margin-top: 3px;
+  }
+  .yr .yr-overview .yr-tabs {
+    margin-bottom: 1vh;
+  }
+  .yr .yr-overview .yr-tabs button {
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  .yr .yr-note {
+    margin-top: 0.45em;
+  }
+  .yr .yr-anniversary {
+    margin-bottom: 0.3em;
+  }
+  .yr [data-story='足迹地图'] .yr-atlas canvas {
+    max-height: clamp(116px, calc(90vh - 453px), 32vh);
+  }
+  .yr [data-story='足迹地图'] .yr-atlas button {
+    padding: 5px 10px;
+  }
+  .yr [data-story='这一年'] .yr-grid > div:first-child {
+    margin-inline: auto;
+    max-width: min(100%, calc(132vh - 586px));
+  }
+  .yr dialog[aria-label='年度回顾目录'] > div > button {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+@media (max-width: 760px) and (max-height: 610px) {
+  .yr [data-story='这一年'] .yr-grid > div:first-child {
+    max-width: 40vh;
+  }
+  .yr .yr-overview .yr-bars {
+    height: 19vh;
+  }
+  .yr .yr-overview .yr-sports button {
+    font-size: 11px;
+    padding: 1px 0;
+  }
+  .yr [data-story='三奥雪山'] canvas {
+    height: 18vh;
+  }
+  .yr-closing .yr-print {
+    bottom: 10%;
+  }
+}
+
+.yr .yr-inline,
+.yr .yr-simatai {
+  color: inherit;
+  border-bottom: 1px solid #ffffff55;
+  line-height: 1.35;
+}
+.yr .yr-simatai {
+  display: flex;
+  margin: 1.5vh auto 0;
+  font-size: 14px;
+  color: #c3d3df;
+}
+.yr-halves {
+  text-align: center;
+}
+.yr-halves > small {
+  display: block;
+  margin-top: 2vh;
+}
+.yr-halves .yr-wall strong {
+  font-size: clamp(26px, 3.25vw, 58px);
+  font-variant-numeric: tabular-nums;
+}
+.yr-halves .yr-wall button:last-of-type strong {
+  color: var(--hot);
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .yr .yr-simatai {
+    font-size: 12px;
+    margin-top: 0.75vh;
+  }
+  .yr .yr-halves .yr-wall strong {
+    font-size: clamp(22px, 6vw, 34px);
+  }
+  .yr [data-story='七月的四个周末'] .yr-wall svg {
+    height: min(12vh, 25vw);
+  }
+  .yr [data-story='七月的四个周末'] .yr-wall {
+    gap: 1.5vh 4vw;
+  }
+}
+
+.yr-place-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(12px, 1.6vw, 30px);
+}
+.yr .yr-place-list button {
+  justify-content: flex-start;
+  min-height: clamp(40px, 6vh, 68px);
+  border-top: 1px solid #fff2;
+  gap: clamp(8px, 1.1vw, 21px);
+  font-weight: 650;
+  font-size: clamp(15px, 1.38vw, 24px);
+}
+.yr-place-list button[aria-pressed='true'] {
+  color: var(--hot);
+  border-color: currentColor;
+}
+.yr-place-list small {
+  font-size: clamp(11px, 1vw, 15px);
+  letter-spacing: -0.04em;
+}
+.yr-place-list button[aria-pressed='true'] small {
+  color: inherit;
+}
+.yr-place-detail {
+  border-top: 1px solid #ffffff45;
+  padding-top: 1.4vh;
+  margin-top: 1.6vh;
+}
+.yr-place-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.yr-place-nav b {
+  margin-right: auto;
+  font-size: clamp(16px, 1.55vw, 25px);
+}
+.yr-place-nav button {
+  width: 36px;
+  min-height: 32px;
+  font-size: 22px;
+}
+.yr .yr-place-track {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 27% 1fr;
+  gap: 5%;
+  text-align: left;
+}
+.yr-place-track svg {
+  height: clamp(76px, 12vh, 152px);
+  width: 100%;
+}
+.yr-place-track span {
+  min-width: 0;
+}
+.yr-place-track strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: clamp(14px, 1.3vw, 21px);
+  line-height: 1.45;
+}
+.yr-place-track small {
+  display: block;
+  margin-top: 6px;
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .yr-place-list {
+    column-gap: 3vw;
+  }
+  .yr .yr-place-list button {
+    font-size: clamp(13px, 3.8vw, 17px);
+    min-height: clamp(29px, 4.6vh, 46px);
+    gap: 1.5vw;
+  }
+  .yr-place-list small {
+    font-size: clamp(10px, 2.75vw, 13px);
+  }
+  .yr-place-detail {
+    margin-top: 0.8vh;
+    padding-top: 0.6vh;
+  }
+  .yr-place-nav b {
+    font-size: 15px;
+  }
+  .yr-place-nav button {
+    min-height: 26px;
+    font-size: 19px;
+  }
+  .yr-place-track small {
+    font-size: clamp(10px, 2.85vw, 13px);
+    margin-top: 3px;
+  }
+  .yr-place-track strong {
+    font-size: 13px;
+  }
+  .yr .yr-place-track {
+    grid-template-columns: 23% 1fr;
+    gap: 3%;
+  }
+  .yr .yr-place-track svg {
+    height: 9vh;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .yr .yr-place-list button {
+    min-height: 4.45vh;
+  }
+  .yr .yr-place-track svg {
+    height: 8vh;
+  }
+  .yr-place-track strong {
+    -webkit-line-clamp: 1;
+  }
+}
+
+.yr-place-browser {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+.yr-place-modes {
+  display: flex;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  gap: 2px;
+  border-bottom: 1px solid #ffffff36;
+}
+.yr .yr-place-modes button {
+  font-size: 14px;
+  color: #b3c5d8;
+  padding: 6px 11px;
+}
+.yr-place-modes button[aria-pressed='true'] {
+  color: var(--hot);
+  box-shadow: 0 2px var(--hot);
+}
+.yr-place-browser:has(.yr-place-list) .yr-place-modes {
+  position: static;
+  max-width: max-content;
+  margin-bottom: 1.5vh;
+}
+.yr .yr-place-map {
+  width: 100%;
+  height: auto;
+  max-height: 67vh;
+  display: block;
+  overflow: visible;
+}
+.yr-map-stop {
+  cursor: pointer;
+  color: #d4e8f8;
+  font-size: 6.6px;
+}
+.yr-map-stop .yr-map-label {
+  fill: #0e1b2ce8;
+  stroke: #607991;
+  stroke-width: 0.28;
+}
+.yr-map-stop text {
+  fill: currentColor;
+}
+.yr-map-stop:is(.selected, :hover, :focus-within) {
+  color: var(--hot);
+}
+.yr-map-stop:is(:hover, :focus-within) .yr-map-label {
+  stroke: currentColor;
+  stroke-width: 0.7;
+}
+.yr-map-stop.selected .yr-map-label {
+  fill: currentColor;
+  stroke: none;
+}
+.yr-map-stop.selected text {
+  fill: #101c28;
+}
+.yr .yr-place-credit {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-size: 11px;
+  color: #97acbf;
+  pointer-events: none;
+}
+.yr-place-choice {
+  position: relative;
+  padding: 4px 0;
+}
+.yr-place-choice:focus-within {
+  outline: 1px solid var(--hot);
+}
+.yr .yr-place-choice select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.yr-place-choice small {
+  white-space: nowrap;
+}
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) {
+  .yr section[data-story='去过的城市'] {
+    grid-template-columns: 36% 60%;
+    grid-template-rows: auto auto;
+    gap: 0 4%;
+    align-content: center;
+    width: min(88%, 1610px);
+  }
+  .yr [data-story='去过的城市'] :is(.yr-visual, .yr-places) {
+    display: contents;
+  }
+  .yr [data-story='去过的城市'] .yr-copy {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+  }
+  .yr [data-story='去过的城市'] .yr-copy h2 {
+    font-size: clamp(22px, min(2.95vw, 5.4vh), 54px);
+  }
+  .yr [data-story='去过的城市'] .yr-narrative {
+    font-size: clamp(14px, min(1.14vw, 2.15vh), 21px);
+    line-height: 1.8;
+    margin-top: 1.3vh;
+  }
+  .yr [data-story='去过的城市'] .yr-kicker {
+    margin-bottom: 1.7vh;
+  }
+  .yr [data-story='去过的城市'] .yr-value {
+    margin-top: 1.5vh;
+    font-size: min(7.5vw, 12vh);
+  }
+  .yr-place-browser {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: center;
+  }
+  .yr-place-detail {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 2vh;
+  }
+  .yr .yr-place-track {
+    grid-template-columns: 30% minmax(0, 1fr);
+    gap: 4%;
+  }
+  .yr-place-track strong {
+    font-size: clamp(14px, 1.1vw, 21px);
+  }
+  .yr-place-track small {
+    font-size: clamp(11px, 1vw, 15px);
+  }
+  .yr-place-list {
+    gap: 0 1.5vw;
+  }
+  .yr .yr-place-list button {
+    min-height: clamp(38px, 8vh, 82px);
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .yr section[data-story='去过的城市'] {
+    gap: 1.5vh;
+  }
+  .yr .yr-place-map {
+    max-height: 39vh;
+  }
+  .yr .yr-place-modes button {
+    font-size: 12px;
+    padding: 3px 6px;
+  }
+  .yr-map-stop {
+    font-size: 8.4px;
+  }
+  .yr .yr-place-credit {
+    font-size: 9px;
+  }
+  .yr-place-browser:has(.yr-place-list) .yr-place-modes {
+    margin-bottom: 0.6vh;
+  }
+  .yr [data-story='去过的城市'] .yr-kicker {
+    display: none;
+  }
+  .yr [data-story='去过的城市'] .yr-copy h2 {
+    font-size: clamp(19px, 5.4vw, 28px);
+  }
+  .yr [data-story='去过的城市'] .yr-narrative {
+    font-size: clamp(12px, 3.45vw, 16px);
+    margin-top: 0.65vh;
+    line-height: 1.55;
+  }
+  .yr [data-story='去过的城市'] .yr-value {
+    margin-top: 0.35vh;
+    font-size: min(12vw, 6.8vh);
+  }
+  .yr [data-story='去过的城市'] .yr-place-detail {
+    margin-top: 1vh;
+  }
+  .yr .yr-place-list button {
+    min-height: 4.6vh;
+  }
+  .yr .yr-place-track {
+    grid-template-columns: 26% minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) and (max-height: 740px) {
+  .yr .yr-place-map {
+    max-height: 37vh;
+  }
+  .yr .yr-city-meals {
+    display: none;
+  }
+  .yr .yr-place-track svg {
+    height: 10vh;
+  }
+}
+@media (max-width: 760px) and (max-height: 560px) {
+  .yr .yr-place-map {
+    max-height: 41vh;
+  }
+  .yr .yr-place-track svg {
+    height: 8vh;
+  }
+  .yr section[data-story='去过的城市'] {
+    gap: 1vh;
+  }
+}
+
+/* Rectangular prints and route maps. */
+.yr [data-story] .yr-postcard,
+.yr .yr-postcard img {
+  border-radius: 0;
+}
+.yr [data-story='三奥雪山'] .yr-atlas canvas {
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  mask-image:
+    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(transparent, #000 10%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+.yr [data-story='寻找内心之旅'] button.yr-postcard {
+  width: min(100%, 54vh);
+  height: min(35vh, 23vw);
+  margin: 0 0 2vh;
+  aspect-ratio: auto;
+}
+.yr [data-story='寻找内心之旅'] .yr-postcard img {
+  object-position: 50% 46%;
+}
+.yr [data-story='最长骑行'] button.yr-postcard {
+  height: min(30vh, 21vw);
+}
+.yr [data-story='崴脚'] blockquote {
+  margin: 2vh 0;
+  padding-left: 1em;
+  border-left: 2px solid var(--hot);
+  color: white;
+}
+.yr :is([data-story='重庆马拉松'], [data-story='崴脚']) .yr-visual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42%;
+  gap: 1.5vh 1vw;
+  align-items: center;
+  text-align: center;
+}
+.yr .yr-finish {
+  display: contents;
+}
+.yr
+  :is([data-story='重庆马拉松'], [data-story='崴脚'])
+  .yr-visual
+  .yr-postcard {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3/4;
+  max-height: 43vh;
+  margin: 0;
+}
+.yr [data-story='重庆马拉松'] .yr-postcard img {
+  object-position: 28% 54%;
+}
+.yr .yr-finish > :is(.yr-splits, small) {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.yr [data-story='重庆马拉松'] .yr-wall button {
+  min-width: 0;
+}
+.yr [data-story='重庆马拉松'] .yr-wall strong {
+  font-size: clamp(12px, 1.1vw, 18px);
+}
+.yr [data-story='重庆马拉松'] .yr-wall svg {
+  height: auto;
+}
+.yr
+  :is(
+    [data-story='司马台回归'],
+    [data-story='灵山越野赛'],
+    [data-story='最长骑行']
+  )
+  .yr-wall
+  button
+  svg {
+  height: auto;
+  max-height: 50vh;
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .yr [data-story='寻找内心之旅'] .yr-copy {
+    display: block;
+  }
+  .yr [data-story='寻找内心之旅'] button.yr-postcard,
+  .yr [data-story='最长骑行'] button.yr-postcard {
+    height: min(22vh, 53vw);
+    width: min(100%, 40vh);
+    margin: 0 auto 1.5vh;
+    display: block;
+  }
+  .yr [data-story='寻找内心之旅'] button.yr-postcard {
+    width: min(100%, 34vh);
+  }
+  .yr [data-story='三奥雪山'] .yr-atlas canvas {
+    max-height: 38vh;
+  }
+  .yr
+    :is([data-story='重庆马拉松'], [data-story='崴脚'])
+    .yr-visual
+    button.yr-postcard {
+    max-height: 27vh;
+    width: auto;
+    max-width: 100%;
+    justify-self: center;
+  }
+  .yr
+    :is(
+      [data-story='司马台回归'],
+      [data-story='灵山越野赛'],
+      [data-story='最长骑行']
+    )
+    .yr-wall
+    button
+    svg {
+    max-height: 29vh;
+  }
+  .yr .yr-finish .yr-splits {
+    height: 7vh;
+  }
+}
+
+@media (max-height: 740px) and (max-width: 760px) {
+  .yr [data-story='七月的四个周末'] .yr-wall svg {
+    height: 10vh;
+  }
+  .yr [data-story='寻找内心之旅'] button.yr-postcard {
+    height: 19vh;
+    width: 30vh;
+  }
+}
+@media (max-height: 610px) and (max-width: 760px) {
+  .yr [data-story='寻找内心之旅'] .yr-copy {
+    display: grid;
+    grid-template-columns: 39% 1fr;
+    column-gap: 3%;
+  }
+  .yr [data-story='寻找内心之旅'] button.yr-postcard {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.45;
+    margin: 0;
+  }
+  .yr [data-story='最长骑行'] button.yr-postcard {
+    height: 17vh;
+    width: 32vh;
+  }
+  .yr [data-story='这一年'] .yr-sports button {
+    display: flex;
+    min-height: 19px;
+    line-height: 1.2;
+  }
+  .yr [data-story='这一年'] .yr-narrative {
+    line-height: 1.28;
+  }
+  .yr [data-story='这一年'] .yr-wheel svg {
+    max-height: 22vh;
+  }
+}
