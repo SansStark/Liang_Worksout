@@ -66349,5 +66349,27 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 12
+},
+{
+"run_id": 21529650043,
+"name": "年底冲向大集",
+"distance": 626.6,
+"moving_time": "0:09:32",
+"type": "Hike",
+"start_date": "2026-12-31 03:26:05+00:00",
+"start_date_local": "2026-12-31 11:26:05",
+"location_country": "北街家园六区, 沙河镇, 昌平区, 北京市, 102206, 中国",
+"summary_polyline": "}~atFyypdUNV?VBh@ABFXD?PIb@AHCLBNGCBYCk@H?@DCj@EN@PCRI|@ITGHALHR?VIEAGDGd@SL_A\\iAZo@XSDMCAK?MFKB?SDCw@FILCCC?B@AWBKq@Bm@AA?B?E",
+"average_heartrate": 71.2,
+"average_speed": 1.095,
+"elevation_gain": 4.0,
+"source": "strava",
+"temperature_min": -6.7,
+"temperature_max": -6.7,
+"temperature_source": "open-meteo",
+"weather_code": 3,
+"weather_source": "open-meteo",
+"streak": 13,
+"province": "北京市"
 }
 ]
