@@ -66415,5 +66415,21 @@
 "weather_source": "open-meteo",
 "streak": 14,
 "province": "北京市"
+},
+{
+"run_id": 21544490021,
+"name": "第1️⃣1️⃣8️⃣天丨练肩 2027年新年第一练",
+"distance": 0.0,
+"moving_time": "1:00:42",
+"type": "Workout",
+"start_date": "2027-01-01 12:01:04+00:00",
+"start_date_local": "2027-01-01 20:01:04",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 108.5,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 14
 }
 ]
