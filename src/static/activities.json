@@ -66431,5 +66431,27 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 14
+},
+{
+"run_id": 21552042588,
+"name": "27年首次羊汤with希哥",
+"distance": 2840.4,
+"moving_time": "0:17:03",
+"type": "Hike",
+"start_date": "2027-01-02 03:33:18+00:00",
+"start_date_local": "2027-01-02 11:33:18",
+"location_country": "小寨大集, 高教园中街, 沙河镇, 昌平区, 北京市, 102206, 中国",
+"summary_polyline": "}}atFeupdU@@DEAJBXFAFEC?@?D?KB?E@?E?@FC?[uAC_@@{@@CC?GQQeAI}@s@gE@UJMPGvC{@zAi@N?b@oAPy@?Ia@eCU_AkAkHQ{Ac@gCAGDKpBu@r@Op@UJGT?BDB\\@h@Jv@t@tEDLHDFEHATIF?LXMHHIQGQPC??EQEGMYuA_@gCMm@B_@Ao@BYFId@]LQ@WIg@]yAWaBMgBG_DGwAO_Bi@uDaAsFa@sC@GJIr@Un@MfBo@TMLO?U]{AEEK?[LIG?BAA?E?Bx@QHRD|@j@`CJj@Bf@FZBHND^MPI@EQq@LrAw@}B?HDLAa@?HDI@FC@CCENBAED@EJA",
+"average_heartrate": 84.4,
+"average_speed": 2.777,
+"elevation_gain": 32.0,
+"source": "strava",
+"temperature_min": 0.3,
+"temperature_max": 0.3,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
+"streak": 15,
+"province": "北京市"
 }
 ]
