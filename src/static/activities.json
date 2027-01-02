@@ -66434,7 +66434,7 @@
 },
 {
 "run_id": 21552042588,
-"name": "27年首次羊汤with希哥",
+"name": "27年首次羊汤with晨希",
 "distance": 2840.4,
 "moving_time": "0:17:03",
 "type": "Hike",
@@ -66453,5 +66453,21 @@
 "weather_source": "open-meteo",
 "streak": 15,
 "province": "北京市"
+},
+{
+"run_id": 21555543848,
+"name": "第1️⃣1️⃣9️⃣天丨练胸with聶维",
+"distance": 0.0,
+"moving_time": "1:00:31",
+"type": "Workout",
+"start_date": "2027-01-02 10:51:43+00:00",
+"start_date_local": "2027-01-02 18:51:43",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 109.9,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 15
 }
 ]
